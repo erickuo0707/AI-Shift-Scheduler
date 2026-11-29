@@ -17,6 +17,10 @@ export function ResultPanel({ state, onCsv, onExcel, onBackup, onEditCell, onRes
   const extendedCount = result.assignments.filter((a) => a.slot.extended).length;
   const implicitDays = [...new Set((result.implicitCovered || []).map((id) => Number(id.slice(8, 10))))];
   const redSet = new Set(result.redDates || []);
+  // 只有一個人上班的日子＝缺人，用紅色標出
+  const peopleByDate = new Map();
+  result.assignments.forEach((a) => { if (!peopleByDate.has(a.slot.date)) peopleByDate.set(a.slot.date, new Set()); peopleByDate.get(a.slot.date).add(a.employeeId); });
+  const soloDates = new Set([...peopleByDate].filter(([, s]) => s.size === 1).map(([d]) => d));
   const offLabels = result.offLabels || {};
   const avoidCount = result.assignments.filter((a) => {
     const p = state.staff.find((x) => x.id === a.employeeId);
@@ -100,6 +104,7 @@ export function ResultPanel({ state, onCsv, onExcel, onBackup, onEditCell, onRes
                 <tr><th>Name</th>{WEEKDAYS.map((d) => <th key={d}>{d}</th>)}</tr>
                 <tr className="date-row"><th>Name</th>{weekDates.map((date) => {
                   const d = parseDate(date); const outside = date.slice(0, 7) !== month;
+                  if (!outside && soloDates.has(date)) return <th key={date} className="solo">{d.getMonth() + 1}/{d.getDate()}<small>缺人</small></th>;
                   return <th key={date} className={outside ? "outside" : redSet.has(date) ? "red" : ""}>{d.getMonth() + 1}/{d.getDate()}</th>;
                 })}</tr>
               </thead>
@@ -119,11 +124,10 @@ export function ResultPanel({ state, onCsv, onExcel, onBackup, onEditCell, onRes
                           content = (
                             <div className="grid justify-items-center gap-1">
                               {shifts.map((slot) => (
-                                <span key={slot.id} className={"work" + (slot.extended ? " extended" : preferredOff.has(date) ? " requested" : "") + (slot.manual ? " manual" : "")}>
+                                <span key={slot.id} className={"work" + (soloDates.has(date) ? " solo" : slot.extended ? " extended" : preferredOff.has(date) ? " requested" : "") + (slot.manual ? " manual" : "")}>
                                   <strong>{slot.shiftName}</strong>
                                   <small>{slot.start}–{slot.end}</small>
                                   {preferredOff.has(date) && <em>△ 希望休</em>}
-                                  {slot.noBreak && <em className="nobreak">單人・不休息</em>}
                                 </span>
                               ))}
                             </div>

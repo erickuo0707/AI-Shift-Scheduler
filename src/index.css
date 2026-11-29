@@ -104,7 +104,10 @@ input[type="checkbox"] { accent-color: var(--color-ink); width: 1.1rem; height: 
 .rota .cell-btn:focus-visible { outline: 2px solid #3b82f6; outline-offset: -2px; }
 .rota .cell-add { color: transparent; font-weight: 700; }
 .rota .cell-btn:hover .cell-add { color: #a2a9b6; }
-.rota .work em.nobreak { color: #0f766e; }
+.rota .date-row th.solo { background: #e11d48; color: #fff; }
+.rota .date-row th.solo small { display: block; font-size: .68rem; font-weight: 700; letter-spacing: .05em; }
+.rota .work.solo { background: #fff1f3; border-color: #fb7185; color: #be123c; }
+.rota .work.solo small { color: #e11d48; }
 .rota .work em { font-size: .68rem; font-style: normal; font-weight: 800; }
 .rota .leave { display: inline-block; font-size: .78rem; font-weight: 700; color: #e11d48; }
 .rota .leave b { color: #be123c; }
