@@ -312,6 +312,8 @@ export function createEngine(state) {
     const rank = new Map(dates.map((d) => [d, (prefer.has(d) && spare.get(d) ? -100 : 0) + (spare.get(d) ? 0 : 200) - (othersCount.get(d) || 0) * 6 + Math.random() * 8]));
     const pick = (ds) => ds.filter((d) => !off.has(d)).sort((a, b) => rank.get(a) - rank.get(b))[0];
     const offIn = (ds) => ds.filter((d) => off.has(d)).length;
+    // △ 希望休：當天少了她仍排得出人（例如短班負責開店），就直接給休，不受當月天數限制
+    prefer.forEach((d) => { if (spare.get(d)) off.add(d); });
     for (const ds of weeks.values()) {
       const need = Math.round((ds.length * 2) / 7);
       while (offIn(ds) < need) { const d = pick(ds); if (!d) break; off.add(d); }
