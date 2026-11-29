@@ -101,9 +101,9 @@ export default function App() {
     Object.entries(byMonth || {}).forEach(([m, list]) => { if (Array.isArray(list) && list.length) monthsWithData.add(m); });
   }));
 
-  const applyCellEdit = (choice, warnings) => {
+  const applyCellEdit = (choice, warnings, custom) => {
     const { personId, date } = cell;
-    setState((prev) => ({ ...prev, result: applyManualEdit(prev, personId, date, choice) }));
+    setState((prev) => ({ ...prev, result: applyManualEdit(prev, personId, date, choice, custom) }));
     setCell(null);
     toast(warnings.length ? "已調整（注意：" + warnings.join("、") + "）" : "已調整班表。");
   };

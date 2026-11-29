@@ -604,6 +604,15 @@ export function createEngine(state) {
 // ===== 生成後手動調整 =====
 export const FULL_DAY = "fullday";
 export const OFF = "off";
+export const CUSTOM = "custom";
+
+// 自訂時段休息：依勞基法第 35 條「繼續工作 4 小時至少休息 30 分鐘」，超過 4 小時扣半小時；滿 9 小時照店內習慣扣 1 小時
+function customSlot(date, start, end) {
+  const gross = shiftGrossHours(start, end);
+  const breakHours = gross >= 9 ? 1 : gross > 4 ? 0.5 : 0;
+  const t = slotTimes(date, start, end, breakHours);
+  return { date, weekday: parseDate(date).getDay(), optional: true, extra: true, shiftId: CUSTOM, shiftName: "其他", start, end, slotNo: 1, ...t };
+}
 
 function shiftSlot(state, date, shiftId) {
   const sh = state.shifts.find((x) => x.id === shiftId);
@@ -625,12 +634,14 @@ export function manualChoices(state) {
   return [
     ...state.shifts.map((x) => ({ id: x.id, label: x.name, time: x.start + "–" + x.end })),
     ...(req.length > 1 ? [{ id: FULL_DAY, label: "全天班", time: fd.start + "–" + fd.end }] : []),
+    { id: CUSTOM, label: "其他", time: "自訂時間" },
     { id: OFF, label: "休／不排", time: "" },
   ];
 }
 // 手動改班前的提醒（不阻擋）
-export function manualWarnings(state, personId, date, choice) {
+export function manualWarnings(state, personId, date, choice, custom) {
   if (choice === OFF) return [];
+  if (choice === CUSTOM && !(custom && custom.start && custom.end && custom.start !== custom.end)) return [];
   const p = state.staff.find((x) => x.id === personId);
   const month = state.settings.month;
   const others = state.result.assignments.filter((a) => !(a.employeeId === personId && a.slot.date === date));
@@ -640,9 +651,9 @@ export function manualWarnings(state, personId, date, choice) {
     else if (personMustOffDates(p, month).includes(date)) w.push("這天畫了 X 必休");
     else if (personPreferredOffDates(p, month).includes(date)) w.push("這天畫了 △ 希望休");
   } else if (!personAvailabilityDates(p, month).includes(date)) w.push("這天沒勾可上班");
-  const ids = choice === FULL_DAY ? state.shifts.filter((x) => !x.optional).map((x) => x.id) : [choice];
+  const ids = choice === CUSTOM ? [] : choice === FULL_DAY ? state.shifts.filter((x) => !x.optional).map((x) => x.id) : [choice];
   if (ids.some((id) => !canWorkShift(p, id))) w.push("不在他的可排班別");
-  const slot = choice === FULL_DAY ? fullDaySlot(state, date) : shiftSlot(state, date, choice);
+  const slot = choice === CUSTOM ? customSlot(date, custom.start, custom.end) : choice === FULL_DAY ? fullDaySlot(state, date) : shiftSlot(state, date, choice);
   const own = others.filter((a) => a.employeeId === personId).map((a) => a.slot);
   if (!respectsRest(slot, own, state.settings.minRestHours)) w.push("跟前後天的班間隔不到 " + state.settings.minRestHours + " 小時");
   const hours = weeklyHours(others, personId, weekKey(date)) + slot.hours;
@@ -651,7 +662,7 @@ export function manualWarnings(state, personId, date, choice) {
   return w;
 }
 // 套用手動調整，重算缺額、短班開店涵蓋與正職休假標記
-export function applyManualEdit(state, personId, date, choice) {
+export function applyManualEdit(state, personId, date, choice, custom) {
   const r = state.result;
   const assignments = r.assignments.filter((a) => !(a.employeeId === personId && a.slot.date === date));
   let slots = r.slots.slice();
@@ -665,6 +676,10 @@ export function applyManualEdit(state, personId, date, choice) {
   if (choice === FULL_DAY) {
     const parts = state.shifts.filter((x) => !x.optional).map((x) => takeSlot(x.id));
     assignments.push({ employeeId: personId, manual: true, slot: { ...fullDaySlot(state, date), id: parts[0].id, covers: parts.map((x) => x.id) } });
+  } else if (choice === CUSTOM) {
+    const s = { ...customSlot(date, custom.start, custom.end), id: date + "|custom|" + Math.random().toString(36).slice(2, 8) };
+    slots.push(s);
+    assignments.push({ employeeId: personId, manual: true, slot: s });
   } else if (choice !== OFF) {
     assignments.push({ employeeId: personId, manual: true, slot: takeSlot(choice) });
   }

@@ -1,14 +1,27 @@
+import { useEffect, useState } from "react";
 import { Dialog } from "../ui/Dialog";
 import { IconX } from "../Icons";
-import { FULL_DAY, OFF, dayLabel, manualChoices, manualWarnings, parseDate } from "../../lib/scheduler";
+import { CUSTOM, FULL_DAY, OFF, dayLabel, manualChoices, manualWarnings, parseDate } from "../../lib/scheduler";
+
+const Warn = ({ list }) => list.map((w) => <span key={w} className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[0.75rem] font-bold text-amber-700 ring-1 ring-amber-200">{w}</span>);
 
 // 點班表格子後的手動改班視窗
 export function CellEditDialog({ state, cell, onClose, onApply }) {
   const open = !!cell && !!state.result;
   const person = open ? state.staff.find((p) => p.id === cell.personId) : null;
   const current = open ? state.result.assignments.filter((a) => a.employeeId === cell.personId && a.slot.date === cell.date) : [];
-  const currentId = current.length ? (current[0].slot.covers && current[0].slot.covers.length > 1 ? FULL_DAY : current[0].slot.shiftId) : OFF;
+  const first = current[0];
+  const currentId = first ? (first.slot.shiftId === CUSTOM ? CUSTOM : first.slot.covers && first.slot.covers.length > 1 ? FULL_DAY : first.slot.shiftId) : OFF;
+  const [custom, setCustom] = useState({ start: "17:00", end: "21:00" });
+  const [showCustom, setShowCustom] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    setShowCustom(currentId === CUSTOM);
+    setCustom(currentId === CUSTOM ? { start: first.slot.start, end: first.slot.end } : { start: "17:00", end: "21:00" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, cell && cell.personId, cell && cell.date]);
   const d = open ? parseDate(cell.date) : null;
+  const customValid = custom.start && custom.end && custom.start !== custom.end;
   return (
     <Dialog open={open && !!person} onClose={onClose} labelledBy="cellEditTitle">
       {open && person && (
@@ -27,8 +40,37 @@ export function CellEditDialog({ state, cell, onClose, onApply }) {
           </div>
           <div className="grid gap-2.5">
             {manualChoices(state).map((c) => {
-              const warnings = c.id === currentId ? [] : manualWarnings(state, person.id, cell.date, c.id);
               const selected = c.id === currentId;
+              if (c.id === CUSTOM) {
+                const warnings = customValid ? manualWarnings(state, person.id, cell.date, CUSTOM, custom) : [];
+                return (
+                  <div key={c.id} className={"rounded-2xl border-[1.5px] transition " + (showCustom ? "border-ink" : selected ? "border-ink bg-ink text-white" : "border-line bg-white hover:border-[#c9ced8]")}>
+                    <button type="button" onClick={() => setShowCustom((v) => !v)} aria-expanded={showCustom}
+                      className="flex w-full items-center justify-between gap-4 px-5 py-3.5 text-left">
+                      <span className="flex items-baseline gap-3">
+                        <strong className="text-[1.08rem]">其他</strong>
+                        <span className={"font-mono text-[0.8rem] " + (selected && !showCustom ? "text-white/70" : "text-dim")}>{selected ? first.slot.start + "–" + first.slot.end : "自訂時間"}</span>
+                      </span>
+                      <span className="text-[0.8rem] font-bold">{selected ? "目前" : showCustom ? "▴" : "▾"}</span>
+                    </button>
+                    {showCustom && (
+                      <div className="flex flex-wrap items-end gap-3 border-t border-line px-5 py-4">
+                        <label className="flex flex-col gap-1.5">
+                          <span className="label">開始</span>
+                          <input className="input w-[9rem]" type="time" value={custom.start} onChange={(e) => setCustom((x) => ({ ...x, start: e.target.value }))} />
+                        </label>
+                        <label className="flex flex-col gap-1.5">
+                          <span className="label">結束</span>
+                          <input className="input w-[9rem]" type="time" value={custom.end} onChange={(e) => setCustom((x) => ({ ...x, end: e.target.value }))} />
+                        </label>
+                        <button type="button" className="btn btn-primary" disabled={!customValid} onClick={() => onApply(CUSTOM, warnings, custom)}>套用</button>
+                        <div className="flex w-full flex-wrap gap-1.5"><Warn list={warnings} /></div>
+                      </div>
+                    )}
+                  </div>
+                );
+              }
+              const warnings = selected ? [] : manualWarnings(state, person.id, cell.date, c.id);
               return (
                 <button key={c.id} type="button" onClick={() => onApply(c.id, warnings)} aria-pressed={selected}
                   className={"flex items-center justify-between gap-4 rounded-2xl border-[1.5px] px-5 py-3.5 text-left transition " + (selected ? "border-ink bg-ink text-white" : "border-line bg-white hover:border-[#c9ced8] hover:bg-[#f7f8fa]")}>
@@ -38,7 +80,7 @@ export function CellEditDialog({ state, cell, onClose, onApply }) {
                   </span>
                   <span className="flex flex-wrap justify-end gap-1.5">
                     {selected && <span className="text-[0.8rem] font-bold">目前</span>}
-                    {warnings.map((w) => <span key={w} className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[0.75rem] font-bold text-amber-700 ring-1 ring-amber-200">{w}</span>)}
+                    <Warn list={warnings} />
                   </span>
                 </button>
               );
