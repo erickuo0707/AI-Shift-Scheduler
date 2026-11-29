@@ -45,9 +45,10 @@ export default function App() {
       const availabilityByMonth = { ...(existing?.availabilityByMonth || {}) };
       const requestedOffByMonth = { ...(existing?.requestedOffByMonth || {}) };
       const preferredOffByMonth = { ...(existing?.preferredOffByMonth || {}) };
-      if (data.type === "正職") { requestedOffByMonth[month] = data.mustOff; preferredOffByMonth[month] = data.preferredOff; }
+      const annualLeaveByMonth = { ...(existing?.annualLeaveByMonth || {}) };
+      if (data.type === "正職") { requestedOffByMonth[month] = data.mustOff; preferredOffByMonth[month] = data.preferredOff; annualLeaveByMonth[month] = data.annualLeave; }
       else availabilityByMonth[month] = data.available;
-      const person = { id: id || uid("person"), name: data.name, type: data.type, availabilityByMonth, requestedOffByMonth, preferredOffByMonth, allowedShiftIds: data.allowedShiftIds, lead: data.lead, maxHours: data.maxHours, preferredShiftId: data.preferredShiftId, avoidShiftId: data.avoidShiftId };
+      const person = { id: id || uid("person"), name: data.name, type: data.type, availabilityByMonth, requestedOffByMonth, preferredOffByMonth, annualLeaveByMonth, allowedShiftIds: data.allowedShiftIds, lead: data.lead, maxHours: data.maxHours, preferredShiftId: data.preferredShiftId, avoidShiftId: data.avoidShiftId };
       const idx = s.staff.findIndex((p) => p.id === person.id);
       if (idx < 0) s.staff.push(person); else s.staff[idx] = person;
     });

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Dialog } from "../ui/Dialog";
 import { IconX } from "../Icons";
-import { DAY_NAMES, defaultBreakHours, monthDates, redDates, shiftGrossHours, offRequestLimit, parseDate, personAvailabilityDates, personMustOffDates, personPreferredOffDates } from "../../lib/scheduler";
+import { DAY_NAMES, defaultBreakHours, monthDates, personAnnualLeaveDates, redDates, shiftGrossHours, offRequestLimit, parseDate, personAvailabilityDates, personMustOffDates, personPreferredOffDates } from "../../lib/scheduler";
 
 function initialForm(person, month, shifts) {
   const type = person ? person.type : "PT";
@@ -9,6 +9,7 @@ function initialForm(person, month, shifts) {
   if (person && type === "正職") {
     personPreferredOffDates(person, month).forEach((d) => { status[d] = "prefer"; });
     personMustOffDates(person, month).forEach((d) => { status[d] = "must"; });
+    personAnnualLeaveDates(person, month).forEach((d) => { status[d] = "annual"; });
   }
   return {
     name: person ? person.name : "",
@@ -36,7 +37,8 @@ export function StaffDialog({ open, person, state, onClose, onSave, toast }) {
   const dates = monthDates(month);
   const firstWeekday = parseDate(dates[0]).getDay();
   const isFull = form.type === "正職";
-  const offCount = Object.values(form.status).filter(Boolean).length;
+  const offCount = Object.values(form.status).filter((v) => v === "must" || v === "prefer").length;
+  const annualCount = Object.values(form.status).filter((v) => v === "annual").length;
   const limit = offRequestLimit(month);
   const redList = redDates(state.settings, month);
   const redCount = redList.length;
@@ -50,7 +52,7 @@ export function StaffDialog({ open, person, state, onClose, onSave, toast }) {
   const toggleDate = (date) => {
     if (isFull) {
       const cur = form.status[date] || "none";
-      const next = cur === "none" ? "prefer" : cur === "prefer" ? "must" : "none";
+      const next = cur === "none" ? "prefer" : cur === "prefer" ? "must" : cur === "must" ? "annual" : "none";
       set({ status: { ...form.status, [date]: next === "none" ? undefined : next } });
     } else {
       const s = new Set(form.available);
@@ -66,10 +68,11 @@ export function StaffDialog({ open, person, state, onClose, onSave, toast }) {
     if (!selectedShiftIds.length) { toast("請至少勾選一個可排班別。"); return; }
     const mustOff = dates.filter((d) => form.status[d] === "must");
     const preferredOff = dates.filter((d) => form.status[d] === "prefer");
+    const annualLeave = dates.filter((d) => form.status[d] === "annual");
     onSave({
       name, type: form.type, maxHours: Number(form.maxHours),
       preferredShiftId: form.preferredShiftId, avoidShiftId: form.avoidShiftId,
-      available: dates.filter((d) => form.available.has(d)), mustOff, preferredOff,
+      available: dates.filter((d) => form.available.has(d)), mustOff, preferredOff, annualLeave,
       allowedShiftIds: selectedShiftIds.length === state.shifts.length ? null : selectedShiftIds,
       lead: form.lead,
     });
@@ -126,19 +129,19 @@ export function StaffDialog({ open, person, state, onClose, onSave, toast }) {
                 const n = Number(date.slice(-2));
                 const st = form.status[date];
                 const on = !isFull && form.available.has(date);
-                const label = st === "must" ? "X 必休" : st === "prefer" ? "△ 希望休" : isFull ? "一般" : on ? "可上班" : "";
+                const label = st === "annual" ? "特休" : st === "must" ? "X 必休" : st === "prefer" ? "△ 希望休" : isFull ? "一般" : on ? "可上班" : "";
                 return (
                   <button key={date} type="button" onClick={() => toggleDate(date)} aria-pressed={isFull ? !!st : on} aria-label={date + " " + (label || "未勾選")}
-                    className={"date-cell flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 " + (on ? "on" : st === "must" ? "must" : st === "prefer" ? "prefer" : "")}>
+                    className={"date-cell flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 " + (on ? "on" : st === "annual" ? "annual" : st === "must" ? "must" : st === "prefer" ? "prefer" : "")}>
                     <strong className={"text-[1.05rem] leading-none " + (redSet.has(date) ? "text-rose-600" : "text-ink")}>{n}</strong>
-                    <small className={"text-[0.66rem] font-extrabold leading-none " + (st === "must" ? "text-rose-600" : st === "prefer" ? "text-amber-600" : on ? "text-sky-700" : "text-dim")}>{label || "—"}</small>
+                    <small className={"text-[0.66rem] font-extrabold leading-none " + (st === "annual" ? "text-violet-700" : st === "must" ? "text-rose-600" : st === "prefer" ? "text-amber-600" : on ? "text-sky-700" : "text-dim")}>{label || "—"}</small>
                   </button>
                 );
               })}
             </div>
             <span className="text-[0.85rem] leading-relaxed text-dim">
               {isFull
-                ? `正職本月可休 ${redCount} 天（＝當月紅字天數），可自選 4–5 天（目前 ${offCount}／${limit} 天），其餘由系統安排並符合每週休 2 天。點日期切換：一般 → △希望休 → X必休。`
+                ? `正職本月可休 ${redCount} 天（＝當月紅字天數），可自選 4–5 天（目前 ${offCount}／${limit} 天），其餘由系統安排並符合每週休 2 天。特休另計、不佔月休（目前 ${annualCount} 天）。點日期切換：一般 → △希望休 → X必休 → 特休。`
                 : "PT 請點選可上班的日期；未選的日期不會安排班表。"}
             </span>
           </div>

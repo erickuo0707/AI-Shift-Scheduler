@@ -132,6 +132,7 @@ export function loadState() {
         availabilityByMonth,
         requestedOffByMonth,
         preferredOffByMonth,
+        annualLeaveByMonth: Object.assign({}, person.annualLeaveByMonth || {}),
         maxHours: person.maxHours === undefined || migrateDemoPattern ? (type === "正職" ? 40 : 28) : Number(person.maxHours),
         allowedShiftIds,
         lead: person.lead === undefined ? (migrateFeatures && isDemoSample && sampleIndex <= 1) : !!person.lead,
@@ -200,9 +201,14 @@ export function personPreferredOffDates(person, month) {
   const values = person.preferredOffByMonth && person.preferredOffByMonth[month];
   return Array.isArray(values) ? values.slice().sort() : [];
 }
+// 正職特休：一定休，不算在月休（紅字）天數，也不抵例假日／休息日
+export function personAnnualLeaveDates(person, month) {
+  const values = person.annualLeaveByMonth && person.annualLeaveByMonth[month];
+  return Array.isArray(values) ? values.slice().sort() : [];
+}
 export function personAvailabilityDates(person, month) {
   if (person.type === "正職") {
-    const mustOff = new Set(personMustOffDates(person, month));
+    const mustOff = new Set([...personMustOffDates(person, month), ...personAnnualLeaveDates(person, month)]);
     return monthDates(month).filter((date) => !mustOff.has(date));
   }
   const values = person.availabilityByMonth && person.availabilityByMonth[month];
@@ -263,6 +269,14 @@ function labelOff(off) {
   return labels;
 }
 
+// 正職沒上班的日子：特休標「特休」，其餘每週第一天「例假日」、其他「休息日」
+function fullTimeLabels(person, month, dates, worked, off) {
+  const annual = new Set(personAnnualLeaveDates(person, month));
+  const labels = labelOff(new Set(dates.filter((d) => !annual.has(d) && (off.has(d) || !worked.has(d)))));
+  dates.forEach((d) => { if (annual.has(d) && !worked.has(d)) labels[d] = "特休"; });
+  return labels;
+}
+
 // 當天已排的班加起來是否能蓋住某個時段（例如短班 10:30-16 + 晚班 12-21 蓋住早班 11-20）
 function timeCovered(date, startAt, endAt, list) {
   const ranges = list.filter((a) => a.slot.date === date).map((a) => [a.slot.startAt, a.slot.endAt]).sort((x, y) => x[0] - y[0]);
@@ -286,14 +300,16 @@ export function createEngine(state) {
   const ptAvail = new Map(state.staff.filter((p) => p.type !== "正職").map((p) => [p.id, new Set(personAvailabilityDates(p, month))]));
   const othersCount = new Map(dates.map((d) => [d, [...ptAvail.values()].filter((set) => set.has(d)).length]));
   let offPlan = new Map(); // 正職 personId -> Set(休假日)
+  const annualOf = new Map(state.staff.filter((p) => p.type === "正職").map((p) => [p.id, new Set(personAnnualLeaveDates(p, month))]));
   const isAvail = (p, date) => (p.type === "正職"
-    ? !(offPlan.get(p.id) || new Set(personMustOffDates(p, month))).has(date)
+    ? !annualOf.get(p.id).has(date) && !(offPlan.get(p.id) || new Set(personMustOffDates(p, month))).has(date)
     : ptAvail.get(p.id).has(date));
 
   // 正職休假規劃：月休天數＝當月紅字天數；每週（日～六）至少休 2 天；優先排在 △ 希望休
   function planFullTimeOff(person) {
-    const must = new Set(personMustOffDates(person, month));
-    const prefer = new Set(personPreferredOffDates(person, month));
+    const annual = annualOf.get(person.id);
+    const must = new Set(personMustOffDates(person, month).filter((d) => !annual.has(d)));
+    const prefer = new Set(personPreferredOffDates(person, month).filter((d) => !annual.has(d)));
     const off = new Set(must);
     const target = Math.max(red.length, must.size);
     const weeks = new Map();
@@ -310,8 +326,9 @@ export function createEngine(state) {
     const spare = new Map(dates.map((d) => [d, canSpare(d)]));
     // 分數越小越適合休：排得出人的希望休最優先；少了她會缺人的日子盡量不休
     const rank = new Map(dates.map((d) => [d, (prefer.has(d) && spare.get(d) ? -100 : 0) + (spare.get(d) ? 0 : 200) - (othersCount.get(d) || 0) * 6 + Math.random() * 8]));
-    const pick = (ds) => ds.filter((d) => !off.has(d)).sort((a, b) => rank.get(a) - rank.get(b))[0];
+    const pick = (ds) => ds.filter((d) => !off.has(d) && !annual.has(d)).sort((a, b) => rank.get(a) - rank.get(b))[0];
     const offIn = (ds) => ds.filter((d) => off.has(d)).length;
+    const annualIn = (ds) => ds.filter((d) => annual.has(d)).length;
     // △ 希望休：當天少了她仍排得出人（例如短班負責開店），就直接給休，不受當月天數限制
     prefer.forEach((d) => { if (spare.get(d)) off.add(d); });
     for (const ds of weeks.values()) {
@@ -321,7 +338,7 @@ export function createEngine(state) {
     while (off.size < target) {
       const preferLeft = [...prefer].filter((d) => !off.has(d) && spare.get(d)); // 希望休當天人手不足就不給休
       if (preferLeft.length) { off.add(pick(preferLeft)); continue; }
-      const ws = [...weeks.values()].filter((ds) => ds.some((d) => !off.has(d))).sort((a, b) => offIn(a) / a.length - offIn(b) / b.length);
+      const ws = [...weeks.values()].filter((ds) => ds.some((d) => !off.has(d) && !annual.has(d))).sort((a, b) => (offIn(a) + annualIn(a)) / a.length - (offIn(b) + annualIn(b)) / b.length);
       if (!ws.length) break;
       off.add(pick(ws[0]));
     }
@@ -511,7 +528,7 @@ export function createEngine(state) {
     const offLabels = {};
     best.offPlan.forEach((off, id) => {
       const worked = workedDays(id);
-      offLabels[id] = labelOff(new Set([...dates].filter((d) => off.has(d) || !worked.has(d))));
+      offLabels[id] = fullTimeLabels(state.staff.find((p) => p.id === id), month, dates, worked, off);
     });
     return { result: { slots: best.slots, assignments: best.assignments, implicitCovered: best.implicitCovered, shortages, offLabels, redDates: red, month, createdAt: new Date().toISOString() } };
   }
@@ -554,7 +571,8 @@ export function manualWarnings(state, personId, date, choice) {
   const others = state.result.assignments.filter((a) => !(a.employeeId === personId && a.slot.date === date));
   const w = [];
   if (p.type === "正職") {
-    if (personMustOffDates(p, month).includes(date)) w.push("這天畫了 X 必休");
+    if (personAnnualLeaveDates(p, month).includes(date)) w.push("這天請了特休");
+    else if (personMustOffDates(p, month).includes(date)) w.push("這天畫了 X 必休");
     else if (personPreferredOffDates(p, month).includes(date)) w.push("這天畫了 △ 希望休");
   } else if (!personAvailabilityDates(p, month).includes(date)) w.push("這天沒勾可上班");
   const ids = choice === FULL_DAY ? state.shifts.filter((x) => !x.optional).map((x) => x.id) : [choice];
@@ -595,7 +613,7 @@ export function applyManualEdit(state, personId, date, choice) {
   const offLabels = {};
   state.staff.filter((p) => p.type === "正職").forEach((p) => {
     const worked = new Set(assignments.filter((a) => a.employeeId === p.id).map((a) => a.slot.date));
-    offLabels[p.id] = labelOff(new Set(dates.filter((d) => !worked.has(d))));
+    offLabels[p.id] = fullTimeLabels(p, state.settings.month, dates, worked, new Set());
   });
   return { ...r, slots, assignments, implicitCovered, shortages, offLabels, edited: true };
 }

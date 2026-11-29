@@ -128,7 +128,8 @@ export function ResultPanel({ state, onCsv, onExcel, onBackup, onEditCell, onRes
                             </div>
                           );
                         } else if (inside && offLabels[person.id] && offLabels[person.id][date]) {
-                          content = <span className="leave">{mustOff.has(date) && <b>X </b>}{preferredOff.has(date) && <b>△ </b>}{offLabels[person.id][date]}</span>;
+                          const lab = offLabels[person.id][date];
+                          content = lab === "特休" ? <span className="leave annual">特休</span> : <span className="leave">{mustOff.has(date) && <b>X </b>}{preferredOff.has(date) && <b>△ </b>}{lab}</span>;
                         } else if (inside && mustOff.has(date)) content = <span className="off">X</span>;
                         else if (inside && preferredOff.has(date)) content = <span className="prefer">△</span>;
                         else if (inside && person.type === "正職") content = <span className="rest">休</span>;
@@ -186,7 +187,11 @@ export function ResultPanel({ state, onCsv, onExcel, onBackup, onEditCell, onRes
                 else if (person.avoidShiftId && own.some((a) => a.slot.shiftId === person.avoidShiftId)) reminder = "含避開班別";
                 const ext = own.filter((a) => a.slot.extended).length;
                 if (ext) reminder = "含 " + ext + " 天全天班" + ([...byWeek.values()].some((v) => v > max) ? "，某週超過工時上限" : "");
-                if (person.type === "正職" && offLabels[person.id]) reminder = "本月休 " + Object.keys(offLabels[person.id]).length + " 天" + (reminder === "—" ? "" : "；" + reminder);
+                if (person.type === "正職" && offLabels[person.id]) {
+                  const labels = Object.values(offLabels[person.id]);
+                  const annualDays = labels.filter((l) => l === "特休").length;
+                  reminder = "本月休 " + (labels.length - annualDays) + " 天" + (annualDays ? "＋特休 " + annualDays + " 天" : "") + (reminder === "—" ? "" : "；" + reminder);
+                }
                 const pct = max ? Math.min(100, (Math.max(...byWeek.values(), 0) / max) * 100) : 0;
                 return (
                   <tr key={person.id}>

@@ -107,6 +107,7 @@ input[type="checkbox"] { accent-color: var(--color-ink); width: 1.1rem; height: 
 .rota .work em { font-size: .68rem; font-style: normal; font-weight: 800; }
 .rota .leave { display: inline-block; font-size: .78rem; font-weight: 700; color: #e11d48; }
 .rota .leave b { color: #be123c; }
+.rota .leave.annual { color: #6d28d9; }
 .rota .shortage-row th, .rota .shortage-row td { background: #fff7f8; }
 .rota .vacancy { display: block; font-weight: 800; color: #e11d48; }
 .rota .reason { display: block; font-size: .68rem; color: var(--color-dim); }
@@ -117,6 +118,7 @@ input[type="checkbox"] { accent-color: var(--color-ink); width: 1.1rem; height: 
 .date-cell.on { background: #ecfeff; border-color: #22d3ee; }
 .date-cell.prefer { background: #fffbeb; border-color: #fbbf24; }
 .date-cell.must { background: #fff1f3; border-color: #fb7185; }
+.date-cell.annual { background: #f5f3ff; border-color: #a78bfa; }
 
 /* 列印：門市直式週表 */
 .print-only { display: none; }

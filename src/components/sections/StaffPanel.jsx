@@ -1,6 +1,6 @@
 import { Panel } from "../Panel";
 import { IconPlus, IconRefresh } from "../Icons";
-import { personAvailabilityDates, personMustOffDates, personPreferredOffDates } from "../../lib/scheduler";
+import { personAnnualLeaveDates, personAvailabilityDates, personMustOffDates, personPreferredOffDates } from "../../lib/scheduler";
 
 export function StaffPanel({ state, onAdd, onEdit, onDelete, onReset }) {
   const month = state.settings.month;
@@ -31,7 +31,8 @@ export function StaffPanel({ state, onAdd, onEdit, onDelete, onReset }) {
               if (p.type === "正職") {
                 const must = personMustOffDates(p, month).map(day).join("、");
                 const prefer = personPreferredOffDates(p, month).map(day).join("、");
-                summary = [must ? "必休 X：" + must : "", prefer ? "希望休 △：" + prefer : ""].filter(Boolean).join("；") || "尚未標休假需求";
+                const annual = personAnnualLeaveDates(p, month).map(day).join("、");
+                summary = [must ? "必休 X：" + must : "", prefer ? "希望休 △：" + prefer : "", annual ? "特休：" + annual : ""].filter(Boolean).join("；") || "尚未標休假需求";
               } else {
                 const available = personAvailabilityDates(p, month).map(day).join("、");
                 summary = available ? monthLabel + " 可上：" + available : "尚未勾選可上班日";
