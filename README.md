@@ -31,7 +31,7 @@
 
 ## 技術架構
 
-前端以 React 19 + Vite 建置，樣式使用 Tailwind CSS v4；標題與人名用霞鶩文楷（LXGW WenKai TC），班別依早班／晚班／短班／全天班上色。排班引擎位於 `src/lib/scheduler.js`，畫面元件在 `src/components/`。
+前端以 React 19 + Vite 建置，樣式使用 Tailwind CSS v4，對話框與提示使用 Motion 做簡單淡入。排班引擎位於 `src/lib/scheduler.js`，畫面元件在 `src/components/`。
 
 ## 開啟與部署
 

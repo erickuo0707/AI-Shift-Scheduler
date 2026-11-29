@@ -73,7 +73,7 @@ export function CellEditDialog({ state, cell, onClose, onApply }) {
               const warnings = selected ? [] : manualWarnings(state, person.id, cell.date, c.id);
               return (
                 <button key={c.id} type="button" onClick={() => onApply(c.id, warnings)} aria-pressed={selected}
-                  className={"flex items-center justify-between gap-4 rounded-2xl border-[1.5px] px-5 py-3.5 text-left transition " + (selected ? "border-ink bg-ink text-white" : "border-line bg-white hover:border-[#c9ced8] hover:bg-[#f3f5f1]")}>
+                  className={"flex items-center justify-between gap-4 rounded-2xl border-[1.5px] px-5 py-3.5 text-left transition " + (selected ? "border-ink bg-ink text-white" : "border-line bg-white hover:border-[#c9ced8] hover:bg-[#f7f8fa]")}>
                   <span className="flex items-baseline gap-3">
                     <strong className="text-[1.08rem]">{c.label}</strong>
                     {c.time && <span className={"font-mono text-[0.8rem] " + (selected ? "text-white/70" : "text-dim")}>{c.time}</span>}

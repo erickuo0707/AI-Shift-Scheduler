@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Toast } from "./components/ui/Toast";
 import { Header } from "./components/sections/Header";
-import { MonthIntro } from "./components/sections/MonthIntro";
-import { StepRail } from "./components/sections/StepRail";
+import { Hero } from "./components/sections/Hero";
 import { StaffPanel } from "./components/sections/StaffPanel";
 import { StaffDialog } from "./components/sections/StaffDialog";
 import { SettingsPanel } from "./components/sections/SettingsPanel";
@@ -114,28 +113,17 @@ export default function App() {
     toast("已還原系統排班。");
   };
 
-  const filledCount = state.staff.filter((p) => {
-    const m = state.settings.month;
-    const has = (byMonth) => Array.isArray(byMonth && byMonth[m]) && byMonth[m].length > 0;
-    return p.type === "正職" ? has(p.requestedOffByMonth) || has(p.preferredOffByMonth) || has(p.annualLeaveByMonth) : has(p.availabilityByMonth);
-  }).length;
-
   const editingPerson = state.staff.find((p) => p.id === dialog.personId) || null;
 
   return (
     <>
       <Header month={state.settings.month} onMonth={(m) => setSetting("month", m)} monthsWithData={monthsWithData} />
-      <main className="mx-auto mb-24 w-[min(1360px,calc(100%-40px))] max-sm:w-[calc(100%-22px)]">
-        <MonthIntro state={state} onGenerate={generate} busy={busy} />
-        <div className="grid gap-10 lg:grid-cols-[200px_minmax(0,1fr)]">
-          <StepRail state={state} filledCount={filledCount} />
-          <div className="min-w-0">
-            <StaffPanel state={state} onAdd={() => setDialog({ open: true, personId: "" })} onEdit={(id) => setDialog({ open: true, personId: id })} onDelete={deletePerson} onReset={resetDemo} />
-            <SettingsPanel state={state} onSetting={setSetting} monthsWithData={monthsWithData} />
-            {state.result && <ResultPanel state={state} onCsv={() => exportCsv(state)} onExcel={() => exportRotaExcel(state).catch(() => toast("Excel 匯出失敗，請再試一次。"))} onBackup={() => exportBackup(state)} onEditCell={(personId, date) => setCell({ personId, date })} onRestore={restoreOriginal} />}
-          </div>
-        </div>
-        <p className="no-print mt-10 text-center text-[0.82rem] text-dim">班表由這個網頁在你的電腦上計算，資料不會上傳。</p>
+      <main className="mx-auto mb-24 w-[min(1320px,calc(100%-40px))] max-sm:w-[calc(100%-22px)]">
+        <Hero />
+        <StaffPanel state={state} onAdd={() => setDialog({ open: true, personId: "" })} onEdit={(id) => setDialog({ open: true, personId: id })} onDelete={deletePerson} onReset={resetDemo} />
+        <SettingsPanel state={state} onSetting={setSetting} onGenerate={generate} busy={busy} monthsWithData={monthsWithData} />
+        {state.result && <ResultPanel state={state} onCsv={() => exportCsv(state)} onExcel={() => exportRotaExcel(state).catch(() => toast("Excel 匯出失敗，請再試一次。"))} onBackup={() => exportBackup(state)} onEditCell={(personId, date) => setCell({ personId, date })} onRestore={restoreOriginal} />}
+        <div className="no-print p-6 text-center text-[0.85rem] text-dim">ShiftWell · 排班建議由本機規則引擎產生，所有資料保存在目前瀏覽器。</div>
       </main>
       <StaffDialog open={dialog.open} person={editingPerson} state={state} onClose={() => setDialog({ open: false, personId: "" })} onSave={savePerson} toast={toast} />
       <PrintSheet state={state} />

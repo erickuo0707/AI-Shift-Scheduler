@@ -1,6 +1,6 @@
 import { Panel } from "../Panel";
 import { IconDownload, IconPrinter, IconSave } from "../Icons";
-import { addDays, coveredSlotIds, isoDate, monthDates, parseDate, personAvailabilityDates, personMustOffDates, personPreferredOffDates, weekKey } from "../../lib/scheduler";
+import { addDays, coveredSlotIds, formatDateLabel, isoDate, monthDates, parseDate, personAvailabilityDates, personMustOffDates, personPreferredOffDates, weekKey } from "../../lib/scheduler";
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -13,6 +13,7 @@ export function ResultPanel({ state, onCsv, onExcel, onBackup, onEditCell, onRes
   const optional = result.slots.filter((s) => s.optional);
   const unfilled = result.shortages.length;
   const coveredReq = required.filter((s) => covered.has(s.id)).length;
+  const coverage = required.length ? Math.round((coveredReq / required.length) * 100) : 0;
   const extendedCount = result.assignments.filter((a) => a.slot.extended).length;
   const implicitDays = [...new Set((result.implicitCovered || []).map((id) => Number(id.slice(8, 10))))];
   const redSet = new Set(result.redDates || []);
@@ -44,14 +45,22 @@ export function ResultPanel({ state, onCsv, onExcel, onBackup, onEditCell, onRes
   const lastDay = parseDate(dates[dates.length - 1]);
   const weeks = [];
   while (weekStart <= lastDay) { weeks.push(Array.from({ length: 7 }, (_, i) => isoDate(addDays(weekStart, i)))); weekStart = addDays(weekStart, 7); }
+  const [y, m] = month.split("-").map(Number);
 
+  const kpis = [
+    ["人力覆蓋率", coverage, "%", true],
+    ["班位缺額", unfilled, "", unfilled === 0],
+    ["全天班延長", extendedCount, " 次", extendedCount === 0],
+    ["偏好衝突", avoidCount, " 班", avoidCount === 0],
+  ];
 
   return (
     <Panel
       id="resultSection"
+      eyebrow="Step 03 · 班表"
       className="no-print"
-      title="班表"
-      sub={`必要班位 ${coveredReq}／${required.length} 已排${optional.length ? `，短班排了 ${optional.filter((s) => covered.has(s.id)).length} 天` : ""}。點任何一格可以自己改。`}
+      title="排班建議"
+      sub={formatDateLabel(dates[0]) + " 至 " + formatDateLabel(dates[dates.length - 1]) + " · 必要班位 " + required.length + " 個" + (optional.length ? "，選填 " + optional.length + " 個（已排 " + optional.filter((s) => covered.has(s.id)).length + "）" : "")}
       actions={<>
         {result.edited && <button className="btn" onClick={onRestore}>還原系統排班</button>}
         <button className="btn" onClick={onExcel}><IconDownload />下載 Excel</button>
@@ -60,21 +69,30 @@ export function ResultPanel({ state, onCsv, onExcel, onBackup, onEditCell, onRes
         <button className="btn btn-primary" onClick={() => window.print()}><IconPrinter />列印班表</button>
       </>}
     >
-      {(unfilled > 0 || extendedCount > 0 || implicitDays.length > 0 || avoidCount > 0) && (
-        <ul className="mb-6 grid list-none gap-2 p-0 text-[0.95rem]">
-          {unfilled > 0 && <li className="rounded-xl bg-[#fbeaec] px-4 py-3 font-semibold text-[#a3283b]">還有 {unfilled} 個班位排不到人，原因寫在每週最下面的「人力缺額」。可以調整大家能上的日子，或直接點格子補人。</li>}
-          {extendedCount > 0 && <li className="rounded-xl bg-[#e3ecff] px-4 py-3 text-[#1b4fb8]">{extendedCount} 天只有一個人能上，已經延長成全天班（藍色格子）。</li>}
-          {implicitDays.length > 0 && <li className="rounded-xl bg-[#fdf6dc] px-4 py-3 text-[#7a5a00]">{implicitDays.join("、")} 日由短班開店，另一個人上 12 點的班就好。</li>}
-          {avoidCount > 0 && <li className="rounded-xl bg-[#fdf1e4] px-4 py-3 text-[#8a4b2a]">有 {avoidCount} 天排在有人畫了 △ 希望休的日子（黃框格子），當天人手不夠才這樣排。</li>}
-        </ul>
-      )}
-
-      <div className="legend mb-4 flex flex-wrap items-center gap-2 text-[0.82rem] text-dim">
-        <span className="s-kc11">早班</span><span className="s-kc12">晚班</span><span className="s-kc1116">短班</span><span className="extended">全天班</span><span className="s-custom">其他時間</span>
-        <span className="ml-2">紅色日期是紅字；虛線框是手動改過的；PT 的 X 是沒勾可上班。</span>
+      <div className={"mb-5 rounded-[18px] border px-6 py-5 text-[1rem] font-semibold " + (unfilled ? "border-amber-200 bg-amber-50 text-amber-700" : "border-emerald-200 bg-emerald-50 text-emerald-800")}>
+        {unfilled
+          ? `必要班位排出 ${coveredReq} / ${required.length} 個，還有 ${unfilled} 個缺額。請查看原因，調整人員可上班日期、班別需求或休息條件後重新生成。`
+          : `所有必要班位都已安排${extendedCount ? `（其中 ${extendedCount} 天因缺人延長為全天班）` : ""}。系統遵守可上班日期、正職月休與一例一休、休息間隔與連續工作日上限。`}
+        {implicitDays.length > 0 && <div className="mt-1.5 text-[0.9rem] font-normal opacity-90">{implicitDays.join("、")} 日由短班負責開店，另一人上 12 點的班即可，不另排早班。</div>}
       </div>
 
+      <div className="my-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {kpis.map(([label, value, unit, good]) => (
+          <div key={label} className="kpi-card rounded-2xl border border-line bg-white px-6 py-5">
+            <span className="eyebrow block">{label}</span>
+            <strong className={"mt-2 block text-[2.5rem] font-extrabold leading-none tracking-[-0.03em] " + (good ? "text-ink" : "text-amber-600")}>
+              {value}{unit}
+            </strong>
+          </div>
+        ))}
+      </div>
+
+      <p className="mb-3.5 text-[0.88rem] text-dim">紅色日期為紅字（週末／國定假日）。PT 的 X 代表未勾選可上班；正職休假標「例假日／休息日」，X 是自己畫的必休、△ 是希望休。<span className="text-sky-600">藍色</span>是全天班。<b className="text-ink">點任一格可以手動改班</b>，虛線框是手動調整過的。</p>
+
       <div className="grid gap-5">
+        <div className="rounded-xl border border-line bg-[#f7f8fa] p-4 text-center text-[1.4rem] font-black tracking-wide text-ink">
+          {y} 年 {m} 月排班表
+        </div>
         {weeks.map((weekDates) => (
           <div key={weekDates[0]} className="table-wrap rota">
             <table className="schedule-table">
@@ -101,7 +119,7 @@ export function ResultPanel({ state, onCsv, onExcel, onBackup, onEditCell, onRes
                           content = (
                             <div className="grid justify-items-center gap-1">
                               {shifts.map((slot) => (
-                                <span key={slot.id} className={"work " + (slot.extended ? "extended" : "s-" + slot.shiftId) + (preferredOff.has(date) ? " requested" : "") + (slot.manual ? " manual" : "")}>
+                                <span key={slot.id} className={"work" + (slot.extended ? " extended" : preferredOff.has(date) ? " requested" : "") + (slot.manual ? " manual" : "")}>
                                   <strong>{slot.shiftName}</strong>
                                   <small>{slot.start}–{slot.end}</small>
                                   {preferredOff.has(date) && <em>△ 希望休</em>}
@@ -151,7 +169,7 @@ export function ResultPanel({ state, onCsv, onExcel, onBackup, onEditCell, onRes
       </div>
 
       <div className="mt-8 break-inside-avoid">
-        <h3 className="mb-3.5 font-hand text-[1.35rem] font-bold text-ink">每個人這個月的工時</h3>
+        <h3 className="mb-3.5 text-[1.25rem] font-black text-ink">個人工時概覽</h3>
         <div className="table-wrap">
           <table className="data-table">
             <thead><tr><th>人員</th><th>已排工時</th><th>班數</th><th>提醒</th></tr></thead>
@@ -182,8 +200,8 @@ export function ResultPanel({ state, onCsv, onExcel, onBackup, onEditCell, onRes
                     <td>
                       <div className="flex items-center gap-3">
                         <span className="w-24 whitespace-nowrap">{hours.toFixed(1)} 小時</span>
-                        <div className="no-print h-2 w-32 overflow-hidden rounded-full bg-[#e8ebe5]" title="單週最高工時／上限">
-                          <div className="h-full rounded-full bg-accent" style={{ width: pct + "%" }} />
+                        <div className="no-print h-2 w-32 overflow-hidden rounded-full bg-[#eef0f3]" title="單週最高工時／上限">
+                          <div className="h-full rounded-full bg-sky-500" style={{ width: pct + "%" }} />
                         </div>
                       </div>
                     </td>
