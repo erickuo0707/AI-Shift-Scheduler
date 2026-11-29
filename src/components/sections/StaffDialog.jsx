@@ -99,7 +99,7 @@ export function StaffDialog({ open, person, state, onClose, onSave, toast }) {
           </label>
           <div className="flex flex-col gap-2">
             <span className="label">人員類型</span>
-            <div className="grid grid-cols-2 gap-1 rounded-2xl border border-line bg-[#f7f8fa] p-1">
+            <div className="grid grid-cols-2 gap-1 rounded-2xl border border-line bg-[#f3f5f1] p-1">
               {["PT", "正職"].map((t) => (
                 <button key={t} type="button" onClick={() => changeType(t)}
                   className={"rounded-xl py-2 text-[1rem] font-extrabold transition " + (form.type === t ? "bg-ink text-white" : "text-dim hover:text-ink")}>
@@ -111,7 +111,7 @@ export function StaffDialog({ open, person, state, onClose, onSave, toast }) {
           <div className="flex flex-col gap-2">
             <span className="label">資深・可帶班</span>
             <button type="button" aria-pressed={form.lead} onClick={() => set({ lead: !form.lead })}
-              className={"flex items-center gap-3 rounded-2xl border-[1.5px] px-4 py-2.5 text-left transition " + (form.lead ? "border-amber-400 bg-amber-50" : "border-line bg-[#f7f8fa] hover:border-[#c9ced8]")}>
+              className={"flex items-center gap-3 rounded-2xl border-[1.5px] px-4 py-2.5 text-left transition " + (form.lead ? "border-amber-400 bg-amber-50" : "border-line bg-[#f3f5f1] hover:border-[#c9ced8]")}>
               <span className={"relative h-6 w-11 rounded-full transition " + (form.lead ? "bg-amber-400" : "bg-[#d5d9e0]")}><span className={"absolute top-0.5 size-5 rounded-full bg-white shadow transition-all " + (form.lead ? "left-[22px]" : "left-0.5")} /></span>
               <span className="text-[0.9rem] font-bold text-[#3d4452]">{form.lead ? "★ 帶班人員" : "一般人員"}</span>
             </button>
@@ -154,7 +154,7 @@ export function StaffDialog({ open, person, state, onClose, onSave, toast }) {
                 return (
                   <button key={shift.id} type="button" aria-pressed={on}
                     onClick={() => { const a = new Set(form.allowed); if (a.has(shift.id)) a.delete(shift.id); else a.add(shift.id); set({ allowed: a }); }}
-                    className={"flex items-center gap-3 rounded-xl border-[1.5px] px-4 py-2.5 text-left transition " + (on ? "border-sky-500/60 bg-sky-50" : "border-line bg-[#f7f8fa] opacity-70 hover:opacity-100")}>
+                    className={"flex items-center gap-3 rounded-xl border-[1.5px] px-4 py-2.5 text-left transition " + (on ? "border-sky-500/60 bg-sky-50" : "border-line bg-[#f3f5f1] opacity-70 hover:opacity-100")}>
                     <span className={"grid size-5 place-items-center rounded-md border text-[0.75rem] " + (on ? "border-ink bg-ink text-white" : "border-line")}>{on ? "✓" : ""}</span>
                     <span className="flex flex-col leading-tight">
                       <strong className="text-[1rem] text-ink">{shift.name}</strong>

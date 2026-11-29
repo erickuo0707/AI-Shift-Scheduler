@@ -24,13 +24,13 @@ export function MonthPicker({ value, onChange, monthsWithData = new Set() }) {
   }, [open]);
   const pick = (m) => { onChange(m); setOpen(false); };
   const now = currentMonth();
-  const arrow = "grid size-9 place-items-center rounded-full text-[1.2rem] text-[#3d4452] hover:bg-[#eef0f3]";
+  const arrow = "grid size-9 place-items-center rounded-full text-[1.2rem] text-[#3d4452] hover:bg-[#e8ebe5]";
 
   return (
     <div ref={ref} className="relative flex items-center gap-0.5 rounded-full border border-line bg-white p-1 shadow-[0_1px_2px_rgba(12,17,27,0.06)]">
       <button type="button" className={arrow} onClick={() => onChange(shift(value, -1))} aria-label="上個月">‹</button>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="dialog"
-        className="min-w-[9.5rem] rounded-full px-3 py-1.5 text-center text-[1.05rem] font-extrabold tracking-[-0.01em] text-ink hover:bg-[#eef0f3] max-sm:min-w-[7.5rem] max-sm:text-[0.98rem]">
+        className="min-w-[9.5rem] rounded-full px-3 py-1.5 text-center text-[1.05rem] font-extrabold tracking-[-0.01em] text-ink hover:bg-[#e8ebe5] max-sm:min-w-[7.5rem] max-sm:text-[0.98rem]">
         {label(value)} <span className="text-[0.8rem] text-dim">▾</span>
       </button>
       <button type="button" className={arrow} onClick={() => onChange(shift(value, 1))} aria-label="下個月">›</button>
@@ -48,7 +48,7 @@ export function MonthPicker({ value, onChange, monthsWithData = new Set() }) {
               const selected = m === value;
               return (
                 <button key={m} type="button" onClick={() => pick(m)} aria-pressed={selected}
-                  className={"relative rounded-lg py-2.5 text-[1rem] font-bold transition " + (selected ? "bg-ink text-white" : m === now ? "bg-[#eef0f3] text-ink ring-1 ring-[#c9ced8]" : "bg-[#f7f8fa] text-[#3d4452] hover:bg-[#eef0f3]")}>
+                  className={"relative rounded-lg py-2.5 text-[1rem] font-bold transition " + (selected ? "bg-ink text-white" : m === now ? "bg-[#e8ebe5] text-ink ring-1 ring-[#c9ced8]" : "bg-[#f3f5f1] text-[#3d4452] hover:bg-[#e8ebe5]")}>
                   {i + 1} 月
                   {monthsWithData.has(m) && <span className={"absolute right-1.5 top-1.5 size-1.5 rounded-full " + (selected ? "bg-white" : "bg-teal-500")} />}
                 </button>

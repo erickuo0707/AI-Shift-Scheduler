@@ -65,7 +65,7 @@ export function demoState() {
   // 預設 5 人：正職（帶班）、帶班 PT、兩位 PT、只上短班的 PT。id 沿用 demo-0~3、demo-5 以相容舊資料
   const people = [
     { idx: 0, name: "示範正職", type: "正職", lead: true, allowed: ["kc11", "kc12"], preferred: "kc11" },
-    { idx: 1, name: "示範 PT 1（帶班）", type: "PT", lead: true, allowed: ["kc11", "kc12"], preferred: "kc12", days: [0, 2, 3, 4, 5, 6] },
+    { idx: 1, name: "示範 PT 1", type: "PT", lead: true, allowed: ["kc11", "kc12"], preferred: "kc12", days: [0, 2, 3, 4, 5, 6] },
     { idx: 2, name: "示範 PT 2", type: "PT", allowed: ["kc11", "kc12"], preferred: "kc12", days: [1, 3, 5, 6, 0] },
     { idx: 3, name: "示範 PT 3", type: "PT", allowed: ["kc11", "kc12"], preferred: "kc11", days: [1, 2, 4, 6, 0] },
     { idx: 5, name: "示範短班", type: "PT", allowed: ["kc1116"], preferred: "kc1116", days: [1, 2, 3, 4, 5] },
