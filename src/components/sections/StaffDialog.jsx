@@ -14,9 +14,7 @@ function initialForm(person, month, shifts) {
   return {
     name: person ? person.name : "",
     type,
-    maxHours: person ? person.maxHours : 28,
     preferredShiftId: person ? person.preferredShiftId : "",
-    avoidShiftId: person ? person.avoidShiftId : "",
     available: new Set(person && type === "PT" ? personAvailabilityDates(person, month) : []),
     status,
     lead: person ? !!person.lead : false,
@@ -46,7 +44,7 @@ export function StaffDialog({ open, person, state, onClose, onSave, toast }) {
 
   const changeType = (type) => {
     if (type === form.type) return;
-    set({ type, maxHours: type === "正職" ? 40 : 28, available: new Set(), status: {} });
+    set({ type, available: new Set(), status: {} });
     toast("日期設定方式已切換，請重新標記。");
   };
   const toggleDate = (date) => {
@@ -70,8 +68,8 @@ export function StaffDialog({ open, person, state, onClose, onSave, toast }) {
     const preferredOff = dates.filter((d) => form.status[d] === "prefer");
     const annualLeave = dates.filter((d) => form.status[d] === "annual");
     onSave({
-      name, type: form.type, maxHours: Number(form.maxHours),
-      preferredShiftId: form.preferredShiftId, avoidShiftId: form.avoidShiftId,
+      name, type: form.type,
+      preferredShiftId: form.preferredShiftId,
       available: dates.filter((d) => form.available.has(d)), mustOff, preferredOff, annualLeave,
       allowedShiftIds: selectedShiftIds.length === state.shifts.length ? null : selectedShiftIds,
       lead: form.lead,
@@ -168,18 +166,9 @@ export function StaffDialog({ open, person, state, onClose, onSave, toast }) {
             </div>
           </div>
           <label className="flex flex-col gap-2">
-            <span className="label">每週最高工時</span>
-            <input className="input" type="number" min={1} max={168} required value={form.maxHours} onChange={(e) => set({ maxHours: e.target.value })} />
-          </label>
-          <label className="flex flex-col gap-2">
             <span className="label">偏好班別</span>
             <select className="input" value={form.preferredShiftId} onChange={(e) => set({ preferredShiftId: e.target.value })}>{options}</select>
           </label>
-          <label className="flex flex-col gap-2">
-            <span className="label">希望避開的班別</span>
-            <select className="input" value={form.avoidShiftId} onChange={(e) => set({ avoidShiftId: e.target.value })}>{options}</select>
-          </label>
-          <p className="text-[0.85rem] text-dim sm:col-span-2">每週工時預設值可依實際制度調整；排班仍會檢查每週最高工時。</p>
         </div>
         <div className="mt-7 flex justify-end gap-2.5">
           <button type="button" className="btn" onClick={onClose}>取消</button>

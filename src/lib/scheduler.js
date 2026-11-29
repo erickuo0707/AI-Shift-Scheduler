@@ -49,6 +49,9 @@ export function redDates(settings, month) {
   return monthDates(month).filter((d) => isWeekend(d) || hol.has(d));
 }
 
+// 每週工時上限：所有人一律 40 小時（畫面上不提供個別設定）
+export const WEEKLY_MAX_HOURS = 40;
+
 // 門市固定班別：早班、晚班每天都要有人；短班有人能上才排（每天皆可，依短班人員可上班日）
 export const FIXED_SHIFTS = [
   { id: "kc11", name: "早班", start: "11:00", end: "20:00", breakHours: 1, headcount: 1, days: [0, 1, 2, 3, 4, 5, 6], optional: false },
@@ -61,11 +64,11 @@ export function demoState() {
   const month = nextMonth();
   // 預設 5 人：正職（帶班）、帶班 PT、兩位 PT、只上短班的 PT。id 沿用 demo-0~3、demo-5 以相容舊資料
   const people = [
-    { idx: 0, name: "示範正職", type: "正職", lead: true, maxHours: 40, allowed: ["kc11", "kc12"], preferred: "kc11" },
-    { idx: 1, name: "示範 PT 1（帶班）", type: "PT", lead: true, maxHours: 40, allowed: ["kc11", "kc12"], preferred: "kc12", days: [0, 2, 3, 4, 5, 6] },
-    { idx: 2, name: "示範 PT 2", type: "PT", maxHours: 28, allowed: ["kc11", "kc12"], preferred: "kc12", days: [1, 3, 5, 6, 0] },
-    { idx: 3, name: "示範 PT 3", type: "PT", maxHours: 28, allowed: ["kc11", "kc12"], preferred: "kc11", days: [1, 2, 4, 6, 0] },
-    { idx: 5, name: "示範短班", type: "PT", maxHours: 28, allowed: ["kc1116"], preferred: "kc1116", days: [1, 2, 3, 4, 5] },
+    { idx: 0, name: "示範正職", type: "正職", lead: true, allowed: ["kc11", "kc12"], preferred: "kc11" },
+    { idx: 1, name: "示範 PT 1（帶班）", type: "PT", lead: true, allowed: ["kc11", "kc12"], preferred: "kc12", days: [0, 2, 3, 4, 5, 6] },
+    { idx: 2, name: "示範 PT 2", type: "PT", allowed: ["kc11", "kc12"], preferred: "kc12", days: [1, 3, 5, 6, 0] },
+    { idx: 3, name: "示範 PT 3", type: "PT", allowed: ["kc11", "kc12"], preferred: "kc11", days: [1, 2, 4, 6, 0] },
+    { idx: 5, name: "示範短班", type: "PT", allowed: ["kc1116"], preferred: "kc1116", days: [1, 2, 3, 4, 5] },
   ];
   const shifts = fixedShifts();
   const staff = people.map((d) => {
@@ -79,7 +82,7 @@ export function demoState() {
     } else {
       availabilityByMonth[month] = monthDates(month).filter((date) => d.days.includes(parseDate(date).getDay()));
     }
-    return { id: "demo-" + d.idx, name: d.name, type: d.type, availabilityByMonth, requestedOffByMonth, preferredOffByMonth, allowedShiftIds: d.allowed, lead: !!d.lead, maxHours: d.maxHours, preferredShiftId: d.preferred, avoidShiftId: "" };
+    return { id: "demo-" + d.idx, name: d.name, type: d.type, availabilityByMonth, requestedOffByMonth, preferredOffByMonth, allowedShiftIds: d.allowed, lead: !!d.lead, maxHours: WEEKLY_MAX_HOURS, preferredShiftId: d.preferred, avoidShiftId: "" };
   });
   return { staff, shifts, settings: { month, minRestHours: 11, maxConsecutiveDays: 5, extendToFullDay: true, holidaysByMonth: {}, monthDefaultVersion: 1, referencePatternVersion: 3, featureVersion: 5 }, result: null };
 }
@@ -135,7 +138,7 @@ export function loadState() {
         requestedOffByMonth,
         preferredOffByMonth,
         annualLeaveByMonth: Object.assign({}, person.annualLeaveByMonth || {}),
-        maxHours: person.maxHours === undefined || migrateDemoPattern ? (type === "正職" ? 40 : 28) : Number(person.maxHours),
+        maxHours: WEEKLY_MAX_HOURS,
         allowedShiftIds,
         lead: person.lead === undefined ? (migrateFeatures && isDemoSample && sampleIndex <= 1) : !!person.lead,
         preferredShiftId,
@@ -165,7 +168,7 @@ export function loadState() {
       const mapped = [...new Set(source.map((id) => idMap.get(id)).filter(Boolean))];
       p.allowedShiftIds = mapped.length ? (mapped.length === FIXED_SHIFTS.length ? null : mapped) : ["kc11", "kc12"];
       p.preferredShiftId = idMap.get(p.preferredShiftId) || "";
-      p.avoidShiftId = idMap.get(p.avoidShiftId) || "";
+      p.avoidShiftId = ""; // 「希望避開的班別」已從畫面移除
     });
     return {
       staff,

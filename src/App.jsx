@@ -9,7 +9,7 @@ import { ResultPanel } from "./components/sections/ResultPanel";
 import { CellEditDialog } from "./components/sections/CellEditDialog";
 import { PrintSheet } from "./components/sections/PrintSheet";
 import { exportRotaExcel } from "./lib/exportExcel";
-import { applyManualEdit, createEngine, demoState, exportBackup, exportCsv, loadState, offRequestLimit, persist, uid } from "./lib/scheduler";
+import { WEEKLY_MAX_HOURS, applyManualEdit, createEngine, demoState, exportBackup, exportCsv, loadState, offRequestLimit, persist, uid } from "./lib/scheduler";
 
 export default function App() {
   const [state, setState] = useState(loadState);
@@ -48,7 +48,7 @@ export default function App() {
       const annualLeaveByMonth = { ...(existing?.annualLeaveByMonth || {}) };
       if (data.type === "正職") { requestedOffByMonth[month] = data.mustOff; preferredOffByMonth[month] = data.preferredOff; annualLeaveByMonth[month] = data.annualLeave; }
       else availabilityByMonth[month] = data.available;
-      const person = { id: id || uid("person"), name: data.name, type: data.type, availabilityByMonth, requestedOffByMonth, preferredOffByMonth, annualLeaveByMonth, allowedShiftIds: data.allowedShiftIds, lead: data.lead, maxHours: data.maxHours, preferredShiftId: data.preferredShiftId, avoidShiftId: data.avoidShiftId };
+      const person = { id: id || uid("person"), name: data.name, type: data.type, availabilityByMonth, requestedOffByMonth, preferredOffByMonth, annualLeaveByMonth, allowedShiftIds: data.allowedShiftIds, lead: data.lead, maxHours: WEEKLY_MAX_HOURS, preferredShiftId: data.preferredShiftId, avoidShiftId: "" };
       const idx = s.staff.findIndex((p) => p.id === person.id);
       if (idx < 0) s.staff.push(person); else s.staff[idx] = person;
     });
