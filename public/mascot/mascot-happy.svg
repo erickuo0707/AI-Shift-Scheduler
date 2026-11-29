@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="512" height="512" fill="none">
+  <defs>
+    <linearGradient id="bun-body-happy" x1="108" y1="44" x2="108" y2="198" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fffefd" />
+      <stop offset="68%" stop-color="#fff7f9" />
+      <stop offset="100%" stop-color="#fceef3" />
+    </linearGradient>
+    <linearGradient id="clip-accent-happy" x1="175" y1="62" x2="210" y2="78" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2dd4bf" />
+      <stop offset="100%" stop-color="#3b82f6" />
+    </linearGradient>
+    <clipPath id="bun-clip-happy">
+      <path d="M 98 50 C 104 42, 113 42, 119 50 C 143 53, 165 67, 177 90 C 188 111, 191 133, 186 156 C 181 180, 157 196, 108 196 C 59 196, 35 180, 30 156 C 25 133, 28 111, 39 90 C 51 67, 73 53, 98 50 Z" />
+    </clipPath>
+  </defs>
+
+  <!-- Soft ground shadow (smaller because bun is joyfully hopping) -->
+  <ellipse cx="110" cy="212" rx="58" ry="8.5" fill="#0c111b" opacity="0.08" />
+
+  <!-- Subtle celebration sparkles in site accent colors -->
+  <path d="M 48 38 L 51 47 L 60 50 L 51 53 L 48 62 L 45 53 L 36 50 L 45 47 Z" fill="#2dd4bf" stroke="#0c111b" stroke-width="3" stroke-linejoin="round" />
+  <circle cx="160" cy="40" r="4.5" fill="#3b82f6" />
+  <circle cx="68" cy="34" r="3.2" fill="#fbcfe8" />
+
+  <!-- Right arm raised up holding the clipboard -->
+  <path
+    d="M 175 132 C 193 126, 202 108, 194 92"
+    fill="#fffcf9"
+    stroke="#0c111b"
+    stroke-width="6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Steamed bun body -->
+  <path
+    d="M 98 50 C 104 42, 113 42, 119 50 C 143 53, 165 67, 177 90 C 188 111, 191 133, 186 156 C 181 180, 157 196, 108 196 C 59 196, 35 180, 30 156 C 25 133, 28 111, 39 90 C 51 67, 73 53, 98 50 Z"
+    fill="url(#bun-body-happy)"
+  />
+
+  <!-- Minimal shading inside body -->
+  <g clip-path="url(#bun-clip-happy)">
+    <path d="M 22 163 C 48 182, 168 182, 194 163 L 194 206 L 22 206 Z" fill="#f5e3ea" opacity="0.7" />
+    <ellipse cx="108" cy="57" rx="26" ry="9" fill="#f7e7ed" opacity="0.6" />
+  </g>
+
+  <!-- Bun outer stroke -->
+  <path
+    d="M 98 50 C 104 42, 113 42, 119 50 C 143 53, 165 67, 177 90 C 188 111, 191 133, 186 156 C 181 180, 157 196, 108 196 C 59 196, 35 180, 30 156 C 25 133, 28 111, 39 90 C 51 67, 73 53, 98 50 Z"
+    stroke="#0c111b"
+    stroke-width="6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Left chubby arm raised up cheering (open shoulder join) -->
+  <path
+    d="M 38 148 C 19 144, 9 127, 14 111 C 18 100, 31 103, 35 119"
+    fill="#fff9fb"
+    stroke="#0c111b"
+    stroke-width="6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Steamed bun top pleats -->
+  <g stroke="#0c111b" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 103 51 C 92 56, 82 63, 75 73" />
+    <path d="M 106 53 C 101 61, 97 68, 96 76" />
+    <path d="M 110 53 C 115 61, 119 68, 120 76" />
+    <path d="M 113 51 C 124 56, 134 63, 141 73" />
+  </g>
+
+  <!-- Rosy cheeks -->
+  <ellipse cx="66" cy="126" rx="13" ry="8" fill="#fbcfe8" />
+  <ellipse cx="150" cy="126" rx="13" ry="8" fill="#fbcfe8" />
+
+  <!-- Happy curved smiling eyes -->
+  <path d="M 75 115 Q 84 103 93 115" stroke="#0c111b" stroke-width="5.5" stroke-linecap="round" />
+  <path d="M 123 115 Q 132 103 141 115" stroke="#0c111b" stroke-width="5.5" stroke-linecap="round" />
+
+  <!-- Joyful tiny smile -->
+  <path d="M 100 122 Q 108 135 116 122 Z" fill="#fda4af" stroke="#0c111b" stroke-width="4.5" stroke-linejoin="round" />
+
+  <!-- Mini schedule clipboard raised proudly in right hand -->
+  <g transform="rotate(10 193 96)">
+    <!-- Clipboard backing -->
+    <rect x="159" y="65" width="68" height="64" rx="10" fill="#e2e8f0" stroke="#0c111b" stroke-width="5.2" stroke-linejoin="round" />
+    <!-- White paper -->
+    <rect x="166" y="72" width="54" height="50" rx="4.5" fill="#ffffff" stroke="#0c111b" stroke-width="3" stroke-linejoin="round" />
+    <!-- Accent teal-to-blue clip -->
+    <rect x="178" y="57" width="30" height="14" rx="5" fill="url(#clip-accent-happy)" stroke="#0c111b" stroke-width="4.6" stroke-linejoin="round" />
+    <line x1="187" y1="64" x2="199" y2="64" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.85" />
+
+    <!-- All-filled pastel shift blocks -->
+    <rect x="171" y="79" width="12.5" height="11" rx="2.5" fill="#bbf7d0" stroke="#0c111b" stroke-width="2.2" />
+    <rect x="186.75" y="79" width="12.5" height="11" rx="2.5" fill="#bfdbfe" stroke="#0c111b" stroke-width="2.2" />
+    <rect x="202.5" y="79" width="12.5" height="11" rx="2.5" fill="#fef08a" stroke="#0c111b" stroke-width="2.2" />
+
+    <rect x="171" y="94" width="12.5" height="11" rx="2.5" fill="#fef08a" stroke="#0c111b" stroke-width="2.2" />
+    <rect x="186.75" y="94" width="12.5" height="11" rx="2.5" fill="#bbf7d0" stroke="#0c111b" stroke-width="2.2" />
+    <rect x="202.5" y="94" width="12.5" height="11" rx="2.5" fill="#bfdbfe" stroke="#0c111b" stroke-width="2.2" />
+
+    <!-- Tiny completed checkmark accent (clear of the right hand) -->
+    <path d="M 192 113 L 196 117 L 206 109" stroke="#2dd4bf" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- Right chubby hand gripping the lower-left edge of the raised clipboard -->
+  <ellipse cx="171" cy="130" rx="12.5" ry="10" transform="rotate(-24 171 130)" fill="#fffcf9" stroke="#0c111b" stroke-width="5.5" />
+</svg>

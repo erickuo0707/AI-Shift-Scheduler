@@ -1,4 +1,5 @@
 import { Panel } from "../Panel";
+import { Mascot } from "../Mascot";
 import { IconDownload, IconPrinter, IconSave } from "../Icons";
 import { addDays, coveredSlotIds, formatDateLabel, isoDate, monthDates, parseDate, personAvailabilityDates, personMustOffDates, personPreferredOffDates, weekKey } from "../../lib/scheduler";
 
@@ -73,11 +74,14 @@ export function ResultPanel({ state, onCsv, onExcel, onBackup, onEditCell, onRes
         <button className="btn btn-primary" onClick={() => window.print()}><IconPrinter />列印班表</button>
       </>}
     >
-      <div className={"mb-5 rounded-[18px] border px-6 py-5 text-[1rem] font-semibold " + (unfilled ? "border-amber-200 bg-amber-50 text-amber-700" : "border-emerald-200 bg-emerald-50 text-emerald-800")}>
-        {unfilled
-          ? `必要班位排出 ${coveredReq} / ${required.length} 個，還有 ${unfilled} 個缺額。請查看原因，調整人員可上班日期、班別需求或休息條件後重新生成。`
-          : `所有必要班位都已安排${extendedCount ? `（其中 ${extendedCount} 天因缺人延長為全天班）` : ""}。系統遵守可上班日期、正職月休與一例一休、休息間隔與連續工作日上限。`}
-        {implicitDays.length > 0 && <div className="mt-1.5 text-[0.9rem] font-normal opacity-90">{implicitDays.join("、")} 日由短班負責開店，另一人上 12 點的班即可，不另排早班。</div>}
+      <div className={"mb-5 flex items-center gap-4 rounded-[18px] border px-6 py-5 text-[1rem] font-semibold " + (unfilled ? "border-amber-200 bg-amber-50 text-amber-700" : "border-emerald-200 bg-emerald-50 text-emerald-800")}>
+        <Mascot mood={unfilled ? "worried" : "happy"} size={56} className="size-[56px]" />
+        <div className="min-w-0">
+          {unfilled
+            ? `必要班位排出 ${coveredReq} / ${required.length} 個，還有 ${unfilled} 個缺額。請查看原因，調整人員可上班日期、班別需求或休息條件後重新生成。`
+            : `所有必要班位都已安排${extendedCount ? `（其中 ${extendedCount} 天因缺人延長為全天班）` : ""}。系統遵守可上班日期、正職月休與一例一休、休息間隔與連續工作日上限。`}
+          {implicitDays.length > 0 && <div className="mt-1.5 text-[0.9rem] font-normal opacity-90">{implicitDays.join("、")} 日由短班負責開店，另一人上 12 點的班即可，不另排早班。</div>}
+        </div>
       </div>
 
       <div className="my-6 grid grid-cols-2 gap-4 lg:grid-cols-4">

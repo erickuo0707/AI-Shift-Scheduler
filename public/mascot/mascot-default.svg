@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="512" height="512" fill="none">
+  <defs>
+    <linearGradient id="bun-body-default" x1="120" y1="42" x2="120" y2="202" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fffefd" />
+      <stop offset="68%" stop-color="#fff7f9" />
+      <stop offset="100%" stop-color="#fceef3" />
+    </linearGradient>
+    <linearGradient id="clip-accent-default" x1="100" y1="132" x2="140" y2="146" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2dd4bf" />
+      <stop offset="100%" stop-color="#3b82f6" />
+    </linearGradient>
+    <clipPath id="bun-clip-default">
+      <path d="M 109 47 C 115 39, 125 39, 131 47 C 156 50, 180 65, 193 89 C 205 111, 208 134, 203 158 C 198 184, 172 201, 120 201 C 68 201, 42 184, 37 158 C 32 134, 35 111, 47 89 C 60 65, 84 50, 109 47 Z" />
+    </clipPath>
+  </defs>
+
+  <!-- Soft ground shadow -->
+  <ellipse cx="120" cy="212" rx="68" ry="10" fill="#0c111b" opacity="0.08" />
+
+  <!-- Steamed bun body -->
+  <path
+    d="M 109 47 C 115 39, 125 39, 131 47 C 156 50, 180 65, 193 89 C 205 111, 208 134, 203 158 C 198 184, 172 201, 120 201 C 68 201, 42 184, 37 158 C 32 134, 35 111, 47 89 C 60 65, 84 50, 109 47 Z"
+    fill="url(#bun-body-default)"
+  />
+
+  <!-- Minimal bottom & crown shading inside body -->
+  <g clip-path="url(#bun-clip-default)">
+    <path d="M 30 166 C 56 186, 184 186, 210 166 L 210 212 L 30 212 Z" fill="#f5e3ea" opacity="0.7" />
+    <ellipse cx="120" cy="54" rx="28" ry="10" fill="#f7e7ed" opacity="0.6" />
+  </g>
+
+  <!-- Bun outer stroke -->
+  <path
+    d="M 109 47 C 115 39, 125 39, 131 47 C 156 50, 180 65, 193 89 C 205 111, 208 134, 203 158 C 198 184, 172 201, 120 201 C 68 201, 42 184, 37 158 C 32 134, 35 111, 47 89 C 60 65, 84 50, 109 47 Z"
+    stroke="#0c111b"
+    stroke-width="6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Steamed bun top pleats -->
+  <g stroke="#0c111b" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 114 48 C 102 53, 91 61, 84 71" />
+    <path d="M 118 50 C 112 58, 108 66, 107 74" />
+    <path d="M 122 50 C 128 58, 132 66, 133 74" />
+    <path d="M 126 48 C 138 53, 149 61, 156 71" />
+  </g>
+
+  <!-- Rosy cheeks -->
+  <ellipse cx="75" cy="122" rx="13" ry="8" fill="#fbcfe8" />
+  <ellipse cx="165" cy="122" rx="13" ry="8" fill="#fbcfe8" />
+
+  <!-- Simple earnest face -->
+  <circle cx="94" cy="111" r="5.5" fill="#0c111b" />
+  <circle cx="146" cy="111" r="5.5" fill="#0c111b" />
+  <path d="M 113 119 Q 120 126 127 119" stroke="#0c111b" stroke-width="4.8" stroke-linecap="round" />
+
+  <!-- Mini schedule clipboard held in front -->
+  <g transform="rotate(-3 120 174)">
+    <!-- Clipboard backing -->
+    <rect x="80" y="139" width="80" height="71" rx="11" fill="#e2e8f0" stroke="#0c111b" stroke-width="5.5" stroke-linejoin="round" />
+    <!-- White paper -->
+    <rect x="88" y="147" width="64" height="55" rx="5" fill="#ffffff" stroke="#0c111b" stroke-width="3.2" stroke-linejoin="round" />
+    <!-- Accent teal-to-blue clip -->
+    <rect x="103" y="131" width="34" height="15" rx="5.5" fill="url(#clip-accent-default)" stroke="#0c111b" stroke-width="4.8" stroke-linejoin="round" />
+    <line x1="113" y1="138.5" x2="127" y2="138.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity="0.85" />
+
+    <!-- Pastel shift blocks: green (morning), blue (evening), yellow (short) -->
+    <!-- Row 1 -->
+    <rect x="94" y="155" width="15" height="12" rx="3" fill="#bbf7d0" stroke="#0c111b" stroke-width="2.4" />
+    <rect x="112.5" y="155" width="15" height="12" rx="3" fill="#bfdbfe" stroke="#0c111b" stroke-width="2.4" />
+    <rect x="131" y="155" width="15" height="12" rx="3" fill="#fef08a" stroke="#0c111b" stroke-width="2.4" />
+    <!-- Row 2 -->
+    <rect x="94" y="172" width="15" height="12" rx="3" fill="#fef08a" stroke="#0c111b" stroke-width="2.4" />
+    <rect x="112.5" y="172" width="15" height="12" rx="3" fill="#bbf7d0" stroke="#0c111b" stroke-width="2.4" />
+    <rect x="131" y="172" width="15" height="12" rx="3" fill="#bfdbfe" stroke="#0c111b" stroke-width="2.4" />
+    <!-- Subtle bottom note line -->
+    <line x1="95" y1="193" x2="124" y2="193" stroke="#cbd5e1" stroke-width="3.2" stroke-linecap="round" />
+    <line x1="131" y1="193" x2="145" y2="193" stroke="#94a3b8" stroke-width="3.2" stroke-linecap="round" />
+  </g>
+
+  <!-- Chubby bun hands hugging the clipboard -->
+  <ellipse cx="77" cy="172" rx="14" ry="11" transform="rotate(14 77 172)" fill="#fffcf9" stroke="#0c111b" stroke-width="5.8" />
+  <ellipse cx="163" cy="169" rx="14" ry="11" transform="rotate(-14 163 169)" fill="#fffcf9" stroke="#0c111b" stroke-width="5.8" />
+</svg>

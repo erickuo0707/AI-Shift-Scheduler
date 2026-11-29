@@ -1,3 +1,5 @@
+import { Mascot } from "../Mascot";
+
 const STEPS = [
   ["建立團隊", "PT 勾可上班日，正職標 X／△"],
   ["設定規則", "紅字天數、休息間隔、全天班"],
@@ -13,7 +15,10 @@ export function Hero() {
           <span className="size-1.5 rounded-full bg-teal-500" />
           <span className="eyebrow">Shift planning · 門市排班</span>
         </div>
-        <h1 className="mx-auto mt-6 mb-6 max-w-[16ch] text-[clamp(2.4rem,7vw,4.6rem)] font-extrabold leading-[1.08] tracking-[-0.045em] text-ink">
+        <div className="mt-5 flex justify-center">
+          <Mascot mood="default" size={110} className="size-[110px] max-sm:size-[72px]" />
+        </div>
+        <h1 className="mx-auto mt-3 mb-6 max-w-[16ch] text-[clamp(2.4rem,7vw,4.6rem)] font-extrabold leading-[1.08] tracking-[-0.045em] text-ink">
           把每個人的需求，<br className="max-sm:hidden" />排進一張<span className="tide-text">好班表。</span>
         </h1>
         <p className="mx-auto m-0 max-w-[720px] text-[1.1rem] leading-[1.8] text-dim">

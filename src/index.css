@@ -124,6 +124,22 @@ input[type="checkbox"] { accent-color: var(--color-ink); width: 1.1rem; height: 
 .date-cell.must { background: #fff1f3; border-color: #fb7185; }
 .date-cell.annual { background: #f5f3ff; border-color: #a78bfa; }
 
+/* 吉祥物進場輕彈一次 */
+@keyframes mascot-pop {
+  0% { opacity: 0; transform: translateY(8px) scale(0.92); }
+  55% { opacity: 1; transform: translateY(-6px) scale(1.04); }
+  80% { transform: translateY(2px) scale(0.99); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.mascot-pop {
+  animation: mascot-pop 0.6s cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mascot-pop {
+    animation: none;
+  }
+}
+
 /* 列印：門市直式週表 */
 .print-only { display: none; }
 .rota-print { font-family: Arial, "Noto Sans TC", "Microsoft JhengHei", sans-serif; color: #111; }
