@@ -59,25 +59,27 @@ const fixedShifts = () => FIXED_SHIFTS.map((x) => ({ ...x, days: x.days.slice() 
 
 export function demoState() {
   const month = nextMonth();
-  const daySets = [[1, 2, 4, 5, 6], [2, 3, 4, 5, 0], [1, 3, 4, 6, 0], [1, 2, 5, 6, 0], [2, 3, 5, 6, 0], [1, 3, 4, 5, 0]];
-  const people = ["示範正職", "示範 PT 1", "示範 PT 2", "示範 PT 3", "示範 PT 4", "示範 PT 5（10:30短班）"];
-  const types = ["正職", "PT", "PT", "PT", "PT", "PT"];
+  // 預設 5 人：正職（帶班）、帶班 PT、兩位 PT、只上短班的 PT。id 沿用 demo-0~3、demo-5 以相容舊資料
+  const people = [
+    { idx: 0, name: "示範正職", type: "正職", lead: true, maxHours: 40, allowed: ["kc11", "kc12"], preferred: "kc11" },
+    { idx: 1, name: "示範 PT 1（帶班）", type: "PT", lead: true, maxHours: 40, allowed: ["kc11", "kc12"], preferred: "kc12", days: [0, 2, 3, 4, 5, 6] },
+    { idx: 2, name: "示範 PT 2", type: "PT", maxHours: 28, allowed: ["kc11", "kc12"], preferred: "kc12", days: [1, 3, 5, 6, 0] },
+    { idx: 3, name: "示範 PT 3", type: "PT", maxHours: 28, allowed: ["kc11", "kc12"], preferred: "kc11", days: [1, 2, 4, 6, 0] },
+    { idx: 5, name: "示範短班", type: "PT", maxHours: 28, allowed: ["kc1116"], preferred: "kc1116", days: [1, 2, 3, 4, 5] },
+  ];
   const shifts = fixedShifts();
-  const staff = people.map((name, i) => {
-    const type = types[i];
+  const staff = people.map((d) => {
     const availabilityByMonth = {};
     const requestedOffByMonth = {};
     const preferredOffByMonth = {};
-    if (type === "正職") {
+    if (d.type === "正職") {
       const requests = sampleOffRequests(month);
       requestedOffByMonth[month] = requests.must;
       preferredOffByMonth[month] = requests.prefer;
     } else {
-      availabilityByMonth[month] = monthDates(month).filter((date) => daySets[i].includes(parseDate(date).getDay()));
+      availabilityByMonth[month] = monthDates(month).filter((date) => d.days.includes(parseDate(date).getDay()));
     }
-    const preferredShiftId = i === 0 ? "kc11" : i === 5 ? "kc1116" : i % 2 ? "kc11" : "kc12";
-    const allowedShiftIds = i === 5 ? ["kc1116"] : ["kc11", "kc12"];
-    return { id: "demo-" + i, name, type, availabilityByMonth, requestedOffByMonth, preferredOffByMonth, allowedShiftIds, lead: i <= 1, maxHours: type === "正職" ? 40 : 28, preferredShiftId, avoidShiftId: "" };
+    return { id: "demo-" + d.idx, name: d.name, type: d.type, availabilityByMonth, requestedOffByMonth, preferredOffByMonth, allowedShiftIds: d.allowed, lead: !!d.lead, maxHours: d.maxHours, preferredShiftId: d.preferred, avoidShiftId: "" };
   });
   return { staff, shifts, settings: { month, minRestHours: 11, maxConsecutiveDays: 5, extendToFullDay: true, holidaysByMonth: {}, monthDefaultVersion: 1, referencePatternVersion: 3, featureVersion: 5 }, result: null };
 }
@@ -314,6 +316,13 @@ export function createEngine(state) {
     ? !annualOf.get(p.id).has(date) && !(offPlan.get(p.id) || new Set(personMustOffDates(p, month))).has(date)
     : ptAvail.get(p.id).has(date));
 
+  // 當天是否會有第三個人（只上選填班、可負責開店的人可上班）
+  function busyDay(d) {
+    const wd = parseDate(d).getDay();
+    return state.staff.some((p) => p.type !== "正職" && ptAvail.get(p.id).has(d)
+      && state.shifts.some((x) => x.optional && (x.days || []).includes(wd) && canWorkShift(p, x.id)));
+  }
+
   // 正職休假規劃：月休天數＝當月紅字天數；每週（日～六）至少休 2 天；優先排在 △ 希望休
   function planFullTimeOff(person) {
     const annual = annualOf.get(person.id);
@@ -333,8 +342,10 @@ export function createEngine(state) {
       return main >= need || (opener && main >= need - 1);
     };
     const spare = new Map(dates.map((d) => [d, canSpare(d)]));
+    // 三人日（當天有短班人員可上）：正職盡量在，方便分派工作，系統挑休假時避開
+    const busy = new Map(dates.map((d) => [d, busyDay(d)]));
     // 分數越小越適合休：排得出人的希望休最優先；少了她會缺人的日子盡量不休
-    const rank = new Map(dates.map((d) => [d, (prefer.has(d) && spare.get(d) ? -100 : 0) + (spare.get(d) ? 0 : 200) - (othersCount.get(d) || 0) * 6 + Math.random() * 8]));
+    const rank = new Map(dates.map((d) => [d, (prefer.has(d) && spare.get(d) ? -100 : 0) + (spare.get(d) ? 0 : 200) + (busy.get(d) ? 60 : 0) - (othersCount.get(d) || 0) * 6 + Math.random() * 8]));
     const workIf = (d) => new Set(dates.filter((x) => x !== d && !off.has(x) && !annual.has(x)));
     const pick = (ds) => {
       const cands = ds.filter((d) => !off.has(d) && !annual.has(d));
@@ -490,11 +501,19 @@ export function createEngine(state) {
         if (leadFree && !leadOn) noLeadDays++;
       });
     }
+    let busyMiss = 0;
+    const fullTimers = state.staff.filter((p) => p.type === "正職");
+    if (fullTimers.length) {
+      dates.forEach((d) => {
+        const people = new Set(assignments.filter((a) => a.slot.date === d).map((a) => a.employeeId));
+        if (people.size >= 3) fullTimers.forEach((p) => { if (!people.has(p.id) && !personMustOffDates(p, month).includes(d) && !personAnnualLeaveDates(p, month).includes(d) && !prefOff(p).includes(d)) busyMiss++; });
+      });
+    }
     let pattern = 0;
     state.staff.forEach((person) => {
       pattern += patternCost(new Set(assignments.filter((a) => a.employeeId === person.id).map((a) => a.slot.date)), dates);
     });
-    return missingReq * 100000 + extended * 400 + pattern + missingOpt * 30 + noLeadDays * 25 + variance * 2000 + preferencePenalty * 40 + preferredOffPenalty * 90 + lateEarly * 45;
+    return missingReq * 100000 + extended * 400 + pattern + busyMiss * 40 + missingOpt * 30 + noLeadDays * 25 + variance * 2000 + preferencePenalty * 40 + preferredOffPenalty * 90 + lateEarly * 45;
   }
 
   function runAttempt(slots) {
