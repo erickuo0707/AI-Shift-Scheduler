@@ -269,6 +269,15 @@ function labelOff(off) {
   return labels;
 }
 
+// 排班型態：盡量不要「上一休一」（只上一天就休），也盡量不要連上 5 天以上
+function patternCost(workDays, dates) {
+  let cost = 0; let run = 0;
+  const flush = () => { if (run === 1) cost += 25; if (run >= 5) cost += (run - 4) * 30; run = 0; };
+  dates.forEach((d) => { if (workDays.has(d)) run++; else flush(); });
+  flush();
+  return cost;
+}
+
 // 正職沒上班的日子：特休標「特休」，其餘每週第一天「例假日」、其他「休息日」
 function fullTimeLabels(person, month, dates, worked, off) {
   const annual = new Set(personAnnualLeaveDates(person, month));
@@ -326,7 +335,13 @@ export function createEngine(state) {
     const spare = new Map(dates.map((d) => [d, canSpare(d)]));
     // 分數越小越適合休：排得出人的希望休最優先；少了她會缺人的日子盡量不休
     const rank = new Map(dates.map((d) => [d, (prefer.has(d) && spare.get(d) ? -100 : 0) + (spare.get(d) ? 0 : 200) - (othersCount.get(d) || 0) * 6 + Math.random() * 8]));
-    const pick = (ds) => ds.filter((d) => !off.has(d) && !annual.has(d)).sort((a, b) => rank.get(a) - rank.get(b))[0];
+    const workIf = (d) => new Set(dates.filter((x) => x !== d && !off.has(x) && !annual.has(x)));
+    const pick = (ds) => {
+      const cands = ds.filter((d) => !off.has(d) && !annual.has(d));
+      if (!cands.length) return undefined;
+      const score = new Map(cands.map((d) => [d, rank.get(d) + patternCost(workIf(d), dates)]));
+      return cands.sort((a, b) => score.get(a) - score.get(b))[0];
+    };
     const offIn = (ds) => ds.filter((d) => off.has(d)).length;
     const annualIn = (ds) => ds.filter((d) => annual.has(d)).length;
     // △ 希望休：當天少了她仍排得出人（例如短班負責開店），就直接給休，不受當月天數限制
@@ -374,6 +389,11 @@ export function createEngine(state) {
     const own = assignments.filter((a) => a.employeeId === person.id).map((a) => a.slot);
     const nextStreak = maxStreak(own.map((x) => x.date).concat(slot.date));
     score += Math.max(0, nextStreak - 2) * 4;
+    if (nextStreak >= 5) score += 25; // 盡量不要連上 5 天
+    const ownDates = new Set(own.map((x) => x.date));
+    const near = (n) => isoDate(addDays(parseDate(slot.date), n));
+    if ((ownDates.has(near(-2)) && !ownDates.has(near(-1))) || (ownDates.has(near(2)) && !ownDates.has(near(1)))) score += 8; // 會變成上一休一
+    if (!ownDates.has(near(-1)) && !ownDates.has(near(1))) score += 4; // 目前前後都沒班，單獨一天
     const weekend = slot.weekday === 0 || slot.weekday === 6;
     if (weekend) score += own.filter((x) => x.weekday === 0 || x.weekday === 6).length * 2.5;
     for (const other of own) {
@@ -470,7 +490,11 @@ export function createEngine(state) {
         if (leadFree && !leadOn) noLeadDays++;
       });
     }
-    return missingReq * 100000 + extended * 400 + missingOpt * 30 + noLeadDays * 25 + variance * 2000 + preferencePenalty * 40 + preferredOffPenalty * 90 + lateEarly * 45;
+    let pattern = 0;
+    state.staff.forEach((person) => {
+      pattern += patternCost(new Set(assignments.filter((a) => a.employeeId === person.id).map((a) => a.slot.date)), dates);
+    });
+    return missingReq * 100000 + extended * 400 + pattern + missingOpt * 30 + noLeadDays * 25 + variance * 2000 + preferencePenalty * 40 + preferredOffPenalty * 90 + lateEarly * 45;
   }
 
   function runAttempt(slots) {
@@ -481,7 +505,13 @@ export function createEngine(state) {
       return { slot, count, tie: Math.random() };
     }).sort((a, b) => (a.slot.optional - b.slot.optional) || a.count - b.count || a.tie - b.tie).map((x) => x.slot);
     for (const slot of ordered) {
-      const choices = state.staff.filter((person) => eligible(person, slot, assignments)).map((person) => ({ person, score: assignmentScore(person, slot, assignments) })).sort((a, b) => a.score - b.score);
+      let choices = state.staff.filter((person) => eligible(person, slot, assignments)).map((person) => ({ person, score: assignmentScore(person, slot, assignments) })).sort((a, b) => a.score - b.score);
+      // 選填班（短班）：當天必要班都已有人時只是多出來的人力，不排會讓人連上 5 天的
+      if (slot.optional) {
+        const dayReq = slots.filter((x) => x.date === slot.date && !x.optional);
+        const reqDone = dayReq.every((x) => assignments.some((a) => a.slot.id === x.id));
+        if (reqDone) choices = choices.filter((c) => maxStreak(assignments.filter((a) => a.employeeId === c.person.id).map((a) => a.slot.date).concat(slot.date)) < 5);
+      }
       if (!choices.length) continue;
       let chosen = choices[0];
       if (choices[1] && choices[1].score < choices[0].score + 7 && Math.random() < 0.18) chosen = choices[1];
