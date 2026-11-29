@@ -53,7 +53,7 @@ export function redDates(settings, month) {
 export const FIXED_SHIFTS = [
   { id: "kc11", name: "早班", start: "11:00", end: "20:00", breakHours: 1, headcount: 1, days: [0, 1, 2, 3, 4, 5, 6], optional: false },
   { id: "kc12", name: "晚班", start: "12:00", end: "21:00", breakHours: 1, headcount: 1, days: [0, 1, 2, 3, 4, 5, 6], optional: false },
-  { id: "kc1116", name: "短班", start: "10:30", end: "16:00", breakHours: 0, headcount: 1, days: [0, 1, 2, 3, 4, 5, 6], optional: true },
+  { id: "kc1116", name: "短班", start: "10:30", end: "16:00", breakHours: 0.5, headcount: 1, days: [0, 1, 2, 3, 4, 5, 6], optional: true },
 ];
 const fixedShifts = () => FIXED_SHIFTS.map((x) => ({ ...x, days: x.days.slice() }));
 
@@ -278,6 +278,18 @@ function patternCost(workDays, dates) {
   dates.forEach((d) => { if (workDays.has(d)) run++; else flush(); });
   flush();
   return cost;
+}
+
+// 當天只有一個人上班時中間不休息：工時＝整段時間；兩人以上照班別扣休息
+function applySoloNoBreak(assignments) {
+  const people = new Map();
+  assignments.forEach((a) => { if (!people.has(a.slot.date)) people.set(a.slot.date, new Set()); people.get(a.slot.date).add(a.employeeId); });
+  return assignments.map((a) => {
+    const base = a.slot.baseBreak !== undefined ? a.slot.baseBreak : a.slot.breakHours || 0;
+    const solo = people.get(a.slot.date).size === 1;
+    const breakHours = solo ? 0 : base;
+    return { ...a, slot: { ...a.slot, baseBreak: base, breakHours, hours: Math.max(0, a.slot.grossHours - breakHours), noBreak: solo && base > 0 } };
+  });
 }
 
 // 正職沒上班的日子：特休標「特休」，其餘每週第一天「例假日」、其他「休息日」
@@ -571,6 +583,7 @@ export function createEngine(state) {
       if (!best || trial.grade < best.grade) best = trial;
     }
     offPlan = best.offPlan;
+    best.assignments = applySoloNoBreak(best.assignments);
     const covered = coveredSlotIds(best);
     const shortages = best.slots.filter((s) => !s.optional && !covered.has(s.id)).map((s) => ({ slotId: s.id, reason: shortageReason(s, best.assignments) }));
     const workedDays = (id) => new Set(best.assignments.filter((a) => a.employeeId === id).map((a) => a.slot.date));
@@ -652,6 +665,9 @@ export function applyManualEdit(state, personId, date, choice) {
   } else if (choice !== OFF) {
     assignments.push({ employeeId: personId, manual: true, slot: takeSlot(choice) });
   }
+  const finalAssignments = applySoloNoBreak(assignments);
+  assignments.length = 0;
+  assignments.push(...finalAssignments);
   const used = coveredSlotIds({ assignments });
   slots = slots.filter((x) => !x.extra || used.has(x.id));
   const implicitCovered = slots.filter((x) => !x.optional && !used.has(x.id) && timeCovered(x.date, x.startAt, x.endAt, assignments)).map((x) => x.id);

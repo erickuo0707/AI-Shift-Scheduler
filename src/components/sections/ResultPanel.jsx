@@ -123,6 +123,7 @@ export function ResultPanel({ state, onCsv, onExcel, onBackup, onEditCell, onRes
                                   <strong>{slot.shiftName}</strong>
                                   <small>{slot.start}–{slot.end}</small>
                                   {preferredOff.has(date) && <em>△ 希望休</em>}
+                                  {slot.noBreak && <em className="nobreak">單人・不休息</em>}
                                 </span>
                               ))}
                             </div>
