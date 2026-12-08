@@ -8,6 +8,7 @@ import { SettingsPanel } from "./components/sections/SettingsPanel";
 import { ResultPanel } from "./components/sections/ResultPanel";
 import { CellEditDialog } from "./components/sections/CellEditDialog";
 import { PrintSheet } from "./components/sections/PrintSheet";
+import { DeskPetMascot } from "./components/WalkingMascot";
 import { exportRotaExcel } from "./lib/exportExcel";
 import { WEEKLY_MAX_HOURS, applyManualEdit, createEngine, demoState, exportBackup, exportCsv, loadState, offRequestLimit, persist, uid } from "./lib/scheduler";
 
@@ -114,6 +115,7 @@ export default function App() {
   };
 
   const editingPerson = state.staff.find((p) => p.id === dialog.personId) || null;
+  const scheduleStatus = !state.result ? "idle" : state.result.shortages.length > 0 ? "worried" : "happy";
 
   return (
     <>
@@ -128,6 +130,7 @@ export default function App() {
       <StaffDialog open={dialog.open} person={editingPerson} state={state} onClose={() => setDialog({ open: false, personId: "" })} onSave={savePerson} toast={toast} />
       <PrintSheet state={state} />
       <CellEditDialog state={state} cell={cell} onClose={() => setCell(null)} onApply={applyCellEdit} />
+      <DeskPetMascot scheduleStatus={scheduleStatus} modalOpen={dialog.open || !!cell} />
       <Toast message={toastMsg} />
     </>
   );

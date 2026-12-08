@@ -5,7 +5,13 @@ export function Header({ month, onMonth, monthsWithData }) {
     <header className="no-print sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur-md">
       <div className="mx-auto flex h-[76px] w-[min(1320px,calc(100%-40px))] items-center justify-between gap-3 max-sm:w-[calc(100%-22px)]">
         <div className="flex items-center gap-3">
-          <div className="grid size-10 place-items-center rounded-xl bg-ink font-mono text-[1.05rem] font-bold text-white">S</div>
+          <img
+            src={`${import.meta.env.BASE_URL}favicon.svg`}
+            alt="ShiftWell"
+            width={40}
+            height={40}
+            className="size-10 shrink-0 select-none"
+          />
           <div className="text-[1.25rem] font-extrabold tracking-[-0.02em] text-ink max-sm:hidden">shift<span className="text-dim">well</span></div>
         </div>
         <div className="flex items-center gap-3">
