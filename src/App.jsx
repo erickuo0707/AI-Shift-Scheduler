@@ -9,6 +9,8 @@ import { ResultPanel } from "./components/sections/ResultPanel";
 import { CellEditDialog } from "./components/sections/CellEditDialog";
 import { PrintSheet } from "./components/sections/PrintSheet";
 import { DeskPetMascot } from "./components/WalkingMascot";
+import { AssistantPanel } from "./components/AssistantPanel";
+import { applyActions } from "./lib/ai";
 import { exportRotaExcel } from "./lib/exportExcel";
 import { WEEKLY_MAX_HOURS, applyManualEdit, createEngine, demoState, exportBackup, exportCsv, loadState, offRequestLimit, persist, uid } from "./lib/scheduler";
 
@@ -108,6 +110,18 @@ export default function App() {
     setCell(null);
     toast(warnings.length ? "已調整（注意：" + warnings.join("、") + "）" : "已調整班表。");
   };
+  // 套用 AI 助手提議的變更；改到人員資料時會清掉舊班表（有手動調整先確認）
+  const applyAiActions = (actions) => {
+    const touchesData = actions.some((a) => a.name === "set_availability" || a.name === "set_fulltime_leave");
+    const r = stateRef.current.result;
+    if (touchesData && r && r.edited && !confirm("這些修改會清除目前的班表（包含你手動調整的部分），確定要繼續嗎？")) return;
+    const { state: next, generate: regen } = applyActions(stateRef.current, actions);
+    setState(next);
+    stateRef.current = next;
+    toast(touchesData ? "已更新人員資料，記得重新生成班表。" : "已套用。");
+    if (regen) setTimeout(generate, 50);
+  };
+
   const restoreOriginal = () => {
     if (!confirm("要還原成系統剛生成的班表嗎？手動調整會被清除。")) return;
     setState((prev) => ({ ...prev, result: { ...prev.result, ...prev.result.original, edited: false } }));
@@ -130,6 +144,7 @@ export default function App() {
       <StaffDialog open={dialog.open} person={editingPerson} state={state} onClose={() => setDialog({ open: false, personId: "" })} onSave={savePerson} toast={toast} />
       <PrintSheet state={state} />
       <CellEditDialog state={state} cell={cell} onClose={() => setCell(null)} onApply={applyCellEdit} />
+      <AssistantPanel state={state} onApply={applyAiActions} />
       <DeskPetMascot scheduleStatus={scheduleStatus} modalOpen={dialog.open || !!cell} />
       <Toast message={toastMsg} />
     </>

@@ -1,0 +1,13 @@
+# 排班助手的 AI 中繼站（Cloudflare Workers）
+# 金鑰不要寫在這裡：用 `npx wrangler secret put GEMINI_API_KEY` 和 `npx wrangler secret put ACCESS_CODE` 設定
+name = "shift-ai"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# 允許呼叫的網站（逗號分隔）
+ALLOWED_ORIGINS = "https://erickuo0707.github.io,http://localhost:5173,http://localhost:4173"
+# Gemini 模型，可改成 gemini-3.8-flash 等
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+# 每個 IP 每分鐘最多幾次
+RATE_PER_MINUTE = "12"
