@@ -29,6 +29,22 @@ jobs:
         run: npm ci
       - name: Build
         run: npm run build
+      # 有 ui-soft 分支時，另外建一份到 /preview/ 給大家先看新版介面
+      - name: Check out UI preview branch
+        id: preview
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          ref: ui-soft
+          path: preview-src
+      - name: Build UI preview
+        if: steps.preview.outcome == 'success'
+        run: |
+          cd preview-src
+          npm ci
+          npm run build
+          mkdir -p ../dist/preview
+          cp -r dist/. ../dist/preview/
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site files
