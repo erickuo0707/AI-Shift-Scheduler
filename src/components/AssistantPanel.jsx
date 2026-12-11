@@ -46,14 +46,14 @@ export function AssistantPanel({ state, onApply }) {
   return (
     <div className="no-print">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
-        className="fixed right-4 bottom-[96px] z-50 inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-[0.92rem] font-bold text-white shadow-[0_12px_30px_-10px_rgba(12,17,27,0.6)] hover:bg-[#222a38] max-sm:bottom-[76px]">
+        className="fixed right-4 bottom-[96px] z-50 inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2.5 text-[0.92rem] font-bold text-on-accent shadow-float transition hover:-translate-y-0.5 hover:bg-accent-2 max-sm:bottom-[76px]">
         {open ? <IconX /> : <IconSparkles />} AI 助手
       </button>
       <AnimatePresence>
         {open && (
           <motion.div role="dialog" aria-label="AI 助手"
             initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={{ duration: 0.18 }}
-            className="fixed right-4 bottom-[148px] z-50 flex h-[min(560px,calc(100vh-200px))] w-[min(400px,calc(100vw-32px))] flex-col overflow-hidden rounded-[22px] border border-line bg-white shadow-[0_30px_80px_-24px_rgba(12,17,27,0.45)] max-sm:bottom-[128px]">
+            className="fixed right-4 bottom-[148px] z-50 flex h-[min(560px,calc(100vh-200px))] w-[min(400px,calc(100vw-32px))] flex-col overflow-hidden rounded-[28px] border border-line bg-surface shadow-float max-sm:bottom-[128px]">
             <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
               <div>
                 <div className="text-[1.05rem] font-extrabold text-ink">AI 助手</div>
@@ -63,7 +63,7 @@ export function AssistantPanel({ state, onApply }) {
             </div>
 
             {showSettings && (
-              <div className="grid gap-3 border-b border-line bg-[#f7f8fa] px-5 py-4">
+              <div className="grid gap-3 border-b border-line bg-surface-2 px-5 py-4">
                 {!aiSettings.hasDefaultEndpoint() && (
                   <label className="grid gap-1.5">
                     <span className="label">中繼站網址</span>
@@ -90,14 +90,14 @@ export function AssistantPanel({ state, onApply }) {
               )}
               {msgs.map((m, i) => (
                 <div key={i} className={m.role === "user" ? "flex justify-end" : ""}>
-                  <div className={"max-w-[88%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-[0.9rem] leading-relaxed " + (m.role === "user" ? "bg-ink text-white" : m.error ? "bg-rose-50 text-rose-700" : "bg-[#f3f4f6] text-ink")}>
+                  <div className={"max-w-[88%] whitespace-pre-wrap rounded-[20px] px-4 py-2.5 text-[0.9rem] leading-relaxed " + (m.role === "user" ? "bg-accent text-on-accent" : m.error ? "bg-danger-bg text-danger" : "bg-surface-2 text-ink")}>
                     {m.text}
                     {m.actions && m.actions.length > 0 && (
                       <div className="mt-2.5 grid gap-1.5">
                         <ul className="m-0 grid list-none gap-1 p-0">
                           {m.actions.map((a, j) => {
                             const d = describeAction(state, a);
-                            return <li key={j} className={"rounded-lg bg-white px-3 py-1.5 text-[0.85rem] " + (d.error ? "text-rose-600 line-through decoration-rose-300" : "text-ink")}>{d.text}</li>;
+                            return <li key={j} className={"rounded-xl bg-surface px-3 py-1.5 text-[0.85rem] " + (d.error ? "text-danger line-through decoration-danger-line" : "text-ink")}>{d.text}</li>;
                           })}
                         </ul>
                         {m.status === "pending" && (
@@ -106,7 +106,7 @@ export function AssistantPanel({ state, onApply }) {
                             <button type="button" className="btn btn-sm" onClick={() => decide(i, false)}>不要</button>
                           </div>
                         )}
-                        {m.status === "applied" && <span className="text-[0.8rem] font-bold text-emerald-700">已套用</span>}
+                        {m.status === "applied" && <span className="text-[0.8rem] font-bold text-ok">已套用</span>}
                         {m.status === "dismissed" && <span className="text-[0.8rem] text-dim">沒有套用</span>}
                       </div>
                     )}

@@ -44,9 +44,9 @@ export function StaffPanel({ state, onAdd, onEdit, onDelete, onReset }) {
               ].filter(Boolean);
               return (
                 <tr key={p.id}>
-                  <td><span className="whitespace-nowrap text-[1rem] font-extrabold text-ink">{p.name}</span>{p.lead && <span className="tag ml-2 border-amber-300 bg-amber-50 text-amber-700">★ 帶班</span>}</td>
+                  <td><span className="whitespace-nowrap text-[1rem] font-extrabold text-ink">{p.name}</span>{p.lead && <span className="tag tag-lead ml-2">★ 帶班</span>}</td>
                   <td><span className={p.type === "正職" ? "tag" : "tag tag-cyan"}>{p.type}</span></td>
-                  <td className="text-[#3d4452]">{summary}</td>
+                  <td className="text-ink-2">{summary}</td>
                   <td>{prefs.length ? prefs : <span className="text-[0.85rem] text-dim">未設定</span>}</td>
                   <td>
                     <div className="flex gap-2">

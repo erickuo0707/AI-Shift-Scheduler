@@ -3,7 +3,7 @@ import { Dialog } from "../ui/Dialog";
 import { IconX } from "../Icons";
 import { CUSTOM, FULL_DAY, OFF, dayLabel, manualChoices, manualWarnings, parseDate } from "../../lib/scheduler";
 
-const Warn = ({ list }) => list.map((w) => <span key={w} className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[0.75rem] font-bold text-amber-700 ring-1 ring-amber-200">{w}</span>);
+const Warn = ({ list }) => list.map((w) => <span key={w} className="rounded-full bg-warn-bg px-2.5 py-0.5 text-[0.75rem] font-bold text-warn ring-1 ring-warn-line">{w}</span>);
 
 // 點班表格子後的手動改班視窗
 export function CellEditDialog({ state, cell, onClose, onApply }) {
@@ -29,7 +29,7 @@ export function CellEditDialog({ state, cell, onClose, onApply }) {
           <div className="mb-6 flex items-start justify-between gap-4">
             <div>
               <div className="eyebrow mb-2">手動調整</div>
-              <h2 id="cellEditTitle" className="m-0 text-[1.5rem] font-extrabold tracking-[-0.02em] text-ink">
+              <h2 id="cellEditTitle" className="m-0 text-[1.5rem] font-extrabold tracking-[-0.01em] text-ink">
                 {person.name} · {d.getMonth() + 1}/{d.getDate()}（{dayLabel(d.getDay())}）
               </h2>
               <p className="mt-1 text-[0.9rem] text-dim">
@@ -44,12 +44,12 @@ export function CellEditDialog({ state, cell, onClose, onApply }) {
               if (c.id === CUSTOM) {
                 const warnings = customValid ? manualWarnings(state, person.id, cell.date, CUSTOM, custom) : [];
                 return (
-                  <div key={c.id} className={"rounded-2xl border-[1.5px] transition " + (showCustom ? "border-ink" : selected ? "border-ink bg-ink text-white" : "border-line bg-white hover:border-[#c9ced8]")}>
+                  <div key={c.id} className={"rounded-[20px] border-[1.5px] transition " + (showCustom ? "border-accent" : selected ? "border-accent bg-accent text-on-accent" : "border-line bg-surface hover:border-line-strong")}>
                     <button type="button" onClick={() => setShowCustom((v) => !v)} aria-expanded={showCustom}
                       className="flex w-full items-center justify-between gap-4 px-5 py-3.5 text-left">
                       <span className="flex items-baseline gap-3">
                         <strong className="text-[1.08rem]">其他</strong>
-                        <span className={"font-mono text-[0.8rem] " + (selected && !showCustom ? "text-white/70" : "text-dim")}>{selected ? first.slot.start + "–" + first.slot.end : "自訂時間"}</span>
+                        <span className={"text-[0.82rem] tabular-nums " + (selected && !showCustom ? "text-on-accent/75" : "text-dim")}>{selected ? first.slot.start + "–" + first.slot.end : "自訂時間"}</span>
                       </span>
                       <span className="text-[0.8rem] font-bold">{selected ? "目前" : showCustom ? "▴" : "▾"}</span>
                     </button>
@@ -73,10 +73,10 @@ export function CellEditDialog({ state, cell, onClose, onApply }) {
               const warnings = selected ? [] : manualWarnings(state, person.id, cell.date, c.id);
               return (
                 <button key={c.id} type="button" onClick={() => onApply(c.id, warnings)} aria-pressed={selected}
-                  className={"flex items-center justify-between gap-4 rounded-2xl border-[1.5px] px-5 py-3.5 text-left transition " + (selected ? "border-ink bg-ink text-white" : "border-line bg-white hover:border-[#c9ced8] hover:bg-[#f7f8fa]")}>
+                  className={"flex items-center justify-between gap-4 rounded-[20px] border-[1.5px] px-5 py-3.5 text-left transition " + (selected ? "border-accent bg-accent text-on-accent" : "border-line bg-surface hover:border-line-strong hover:bg-surface-2")}>
                   <span className="flex items-baseline gap-3">
                     <strong className="text-[1.08rem]">{c.label}</strong>
-                    {c.time && <span className={"font-mono text-[0.8rem] " + (selected ? "text-white/70" : "text-dim")}>{c.time}</span>}
+                    {c.time && <span className={"text-[0.82rem] tabular-nums " + (selected ? "text-on-accent/75" : "text-dim")}>{c.time}</span>}
                   </span>
                   <span className="flex flex-wrap justify-end gap-1.5">
                     {selected && <span className="text-[0.8rem] font-bold">目前</span>}

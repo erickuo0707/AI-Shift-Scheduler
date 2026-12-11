@@ -11,7 +11,7 @@ export function Toast({ message }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.18 }}
-            className="rounded-full bg-ink px-6 py-3 text-[0.98rem] font-semibold text-white shadow-[0_16px_40px_-12px_rgba(12,17,27,0.5)]"
+            className="rounded-full bg-ink px-6 py-3 text-[0.98rem] font-bold text-paper shadow-float"
           >
             {message.text}
           </motion.div>

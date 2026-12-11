@@ -196,7 +196,7 @@ export function DeskPetMascot({ scheduleStatus = "idle", modalOpen = false }) {
       <button
         type="button"
         onClick={() => toggleHidden(false)}
-        className="no-print fixed right-3 bottom-3 z-40 inline-flex items-center gap-1.5 rounded-full border border-line bg-white/85 px-2.5 py-1 text-[0.72rem] font-bold text-dim shadow-xs backdrop-blur transition hover:bg-white hover:text-ink cursor-pointer"
+        className="no-print fixed right-3 bottom-3 z-40 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/85 px-2.5 py-1 text-[0.72rem] font-bold text-dim shadow-xs backdrop-blur transition hover:bg-surface hover:text-ink cursor-pointer"
         title="叫回提拉米蘇小幫手"
       >
         <img
@@ -237,7 +237,7 @@ export function DeskPetMascot({ scheduleStatus = "idle", modalOpen = false }) {
         onMouseLeave={() => setHovered(false)}
       >
         {bubble && (
-          <span className="mascot-bubble pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-line bg-white px-2.5 py-0.5 text-[0.72rem] font-bold text-ink shadow-sm">
+          <span className="mascot-bubble pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-line bg-surface px-2.5 py-0.5 text-[0.72rem] font-bold text-ink shadow-sm">
             {bubble}
           </span>
         )}
@@ -249,7 +249,7 @@ export function DeskPetMascot({ scheduleStatus = "idle", modalOpen = false }) {
           }}
           title="暫時收起提拉米蘇"
           aria-label="暫時收起提拉米蘇"
-          className="absolute -top-1.5 -right-1.5 z-10 flex size-5 items-center justify-center rounded-full border border-line bg-white text-[0.68rem] font-bold text-dim opacity-0 shadow-xs transition-opacity group-hover:opacity-100 max-sm:opacity-80 hover:text-ink cursor-pointer"
+          className="absolute -top-1.5 -right-1.5 z-10 flex size-5 items-center justify-center rounded-full border border-line bg-surface text-[0.68rem] font-bold text-dim opacity-0 shadow-xs transition-opacity group-hover:opacity-100 max-sm:opacity-80 hover:text-ink cursor-pointer"
         >
           ×
         </button>
@@ -283,7 +283,7 @@ export function DeskPetMascot({ scheduleStatus = "idle", modalOpen = false }) {
           <span
             aria-hidden
             className={cn(
-              "mx-auto -mt-1 block h-1.5 w-[56%] rounded-full bg-[#0c111b]/12 transition-transform duration-200",
+              "mx-auto -mt-1 block h-1.5 w-[56%] rounded-full bg-black/15 transition-transform duration-200",
               happyBurst ? "scale-x-75 opacity-50" : walking ? "mascot-shadow-step" : ""
             )}
           />

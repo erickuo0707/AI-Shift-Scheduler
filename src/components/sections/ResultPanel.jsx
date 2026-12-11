@@ -74,7 +74,7 @@ export function ResultPanel({ state, onCsv, onExcel, onBackup, onEditCell, onRes
         <button className="btn btn-primary" onClick={() => window.print()}><IconPrinter />列印班表</button>
       </>}
     >
-      <div className={"mb-5 flex items-center gap-4 rounded-[18px] border px-6 py-5 text-[1rem] font-semibold " + (unfilled ? "border-amber-200 bg-amber-50 text-amber-700" : "border-emerald-200 bg-emerald-50 text-emerald-800")}>
+      <div className={"mb-5 flex items-center gap-4 rounded-[24px] border px-6 py-5 text-[1rem] font-semibold " + (unfilled ? "border-warn-line bg-warn-bg text-warn" : "border-ok-line bg-ok-bg text-ok")}>
         <Mascot mood={unfilled ? "worried" : "happy"} size={56} className="size-[56px]" />
         <div className="min-w-0">
           {unfilled
@@ -86,19 +86,19 @@ export function ResultPanel({ state, onCsv, onExcel, onBackup, onEditCell, onRes
 
       <div className="my-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {kpis.map(([label, value, unit, good]) => (
-          <div key={label} className="kpi-card rounded-2xl border border-line bg-white px-6 py-5">
+          <div key={label} className="kpi-card rounded-[24px] border border-line bg-surface px-6 py-5 shadow-soft">
             <span className="eyebrow block">{label}</span>
-            <strong className={"mt-2 block text-[2.5rem] font-extrabold leading-none tracking-[-0.03em] " + (good ? "text-ink" : "text-amber-600")}>
+            <strong className={"mt-2 block text-[2.5rem] font-extrabold leading-none tracking-[-0.02em] tabular-nums " + (good ? "text-ink" : "text-warn")}>
               {value}{unit}
             </strong>
           </div>
         ))}
       </div>
 
-      <p className="mb-3.5 text-[0.88rem] text-dim">紅色日期為紅字（週末／國定假日）。PT 的 X 代表未勾選可上班；正職休假標「例假日／休息日」，X 是自己畫的必休、△ 是希望休。<span className="text-sky-600">藍色</span>是全天班。<b className="text-ink">點任一格可以手動改班</b>，虛線框是手動調整過的。</p>
+      <p className="mb-3.5 text-[0.88rem] text-dim">紅色日期為紅字（週末／國定假日）。PT 的 X 代表未勾選可上班；正職休假標「例假日／休息日」，X 是自己畫的必休、△ 是希望休。<span className="font-bold text-info">藍色</span>是全天班。<b className="text-ink">點任一格可以手動改班</b>，虛線框是手動調整過的。</p>
 
       <div className="grid gap-5">
-        <div className="rounded-xl border border-line bg-[#f7f8fa] p-4 text-center text-[1.4rem] font-black tracking-wide text-ink">
+        <div className="rounded-[22px] border border-line bg-surface-2 p-4 text-center text-[1.4rem] font-extrabold tracking-wide text-ink">
           {y} 年 {m} 月排班表
         </div>
         {weeks.map((weekDates) => (
@@ -177,7 +177,7 @@ export function ResultPanel({ state, onCsv, onExcel, onBackup, onEditCell, onRes
       </div>
 
       <div className="mt-8 break-inside-avoid">
-        <h3 className="mb-3.5 text-[1.25rem] font-black text-ink">個人工時概覽</h3>
+        <h3 className="mb-3.5 text-[1.25rem] font-extrabold text-ink">個人工時概覽</h3>
         <div className="table-wrap">
           <table className="data-table">
             <thead><tr><th>人員</th><th>已排工時</th><th>班數</th><th>提醒</th></tr></thead>
@@ -208,8 +208,8 @@ export function ResultPanel({ state, onCsv, onExcel, onBackup, onEditCell, onRes
                     <td>
                       <div className="flex items-center gap-3">
                         <span className="w-24 whitespace-nowrap">{hours.toFixed(1)} 小時</span>
-                        <div className="no-print h-2 w-32 overflow-hidden rounded-full bg-[#eef0f3]" title="單週最高工時／上限">
-                          <div className="h-full rounded-full bg-sky-500" style={{ width: pct + "%" }} />
+                        <div className="no-print h-2 w-32 overflow-hidden rounded-full bg-surface-3" title="單週最高工時／上限">
+                          <div className="h-full rounded-full bg-accent" style={{ width: pct + "%" }} />
                         </div>
                       </div>
                     </td>
